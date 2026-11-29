@@ -69,6 +69,49 @@ nav button{padding:9px 1px;font-size:10px;border:0}nav{gap:4px;padding-inline:6p
 .seg{display:flex;flex-shrink:0}.ti{padding:0 16px;border-right:1px solid var(--line)}.ti b{color:var(--acTx);margin-inline-start:6px}.ti small{color:var(--mu);margin-inline-start:4px}
 @keyframes tick{to{transform:translateX(-50%)}}
 #mood{padding:10px 14px}#mood svg{max-width:150px;margin-top:2px}#fgVal{font-size:22px}#fgText{font-size:13px}#mood .mu{font-size:10px;line-height:1.6}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:18px;padding:10px 6px}
+.tile .ic{font-size:24px;line-height:1.3}.tile small{color:var(--mu);font-weight:normal;font-size:11px}
+.back{width:auto;padding:8px 18px;margin-bottom:10px;background:var(--card);color:var(--tx);border:1px solid var(--line)}
+.clock{display:block;direction:ltr}
+.clock .face{fill:var(--field);stroke:var(--line);stroke-width:5}.clock.open .face{stroke:var(--up)}
+.clock .tk{stroke:var(--mu);stroke-width:1.5}.clock .tk.big{stroke:var(--tx);stroke-width:3}
+.clock text{fill:var(--tx);font:bold 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+.clock line.hh{stroke:var(--tx);stroke-width:5}.clock line.mm{stroke:var(--tx);stroke-width:3}.clock line.ss{stroke:var(--dn);stroke-width:1.4}
+.clock line{stroke-linecap:round}.clock .pin{fill:var(--acTx)}
+#homeClock .clock{width:92px;height:92px;margin-bottom:4px}
+#sesList{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+#sesList .ses{margin:0;text-align:center;padding:12px 6px}#sesList .ses div{display:block}
+#sesList .clock{width:100%;max-width:130px;height:auto;margin:6px auto}
+.ses .st{display:block;font-size:13px}#sesList .mu span{display:block}.ses .digi{direction:ltr;font-weight:bold}
+.tiles{align-items:stretch;gap:8px;margin-bottom:8px}
+.tiles .tile{justify-content:center;min-width:0;padding:8px 6px;text-align:center}
+#homeClock .clock{width:84px;height:84px}
+.tiles #mood{margin:0;border-radius:18px;box-shadow:none;line-height:1.4}
+.tiles #mood .h{font-size:12px}.tiles #mood svg{max-width:104px;margin:2px auto 0}
+.tiles #fgVal{font-size:18px}.tiles #fgText{font-size:11px}.tiles #mood .mu{font-size:9px}
+#newsCard{padding:10px;margin-bottom:8px}.newsHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#ffBtn{width:auto;padding:4px 10px;font-size:11px;background:var(--field);color:var(--tx);border:1px solid var(--line)}
+#news{height:270px;margin:8px 0 4px}#newsCard .mu{font-size:10px}
+/* one-screen dashboard */
+body{padding-bottom:68px}
+#brand{font-size:17px;text-align:center;margin-inline:auto}.top{margin-bottom:4px;justify-content:center}
+#ticker{padding:3px 0}#head{margin-bottom:8px;padding-top:4px}
+nav{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+#t-sig .tiles{margin-bottom:6px}#t-sig .tiles .tile{padding:5px}
+#homeClock .clock{width:64px;height:64px;margin-bottom:0}.tiles .tile b{font-size:12px}.tiles .tile small{font-size:10px}
+.tiles #mood svg{max-width:84px;margin:0 auto}.tiles #mood .h{font-size:11px}.tiles #fgVal{font-size:15px;line-height:1.1}.tiles #fgText{font-size:10px}
+.tiles #mood #fgDate{display:none}.tiles #mood .src{font-size:8px}
+#newsCard{padding:6px 8px;margin-bottom:6px;border-radius:16px}.newsHead b{font-size:12px}#news{height:170px;margin:4px 0 0}#newsCard .mu{font-size:9px;line-height:1.5}
+#t-sig>.card:not(#newsCard){padding:8px}
+.ctl{display:grid;grid-template-columns:1fr auto;gap:6px}.ctl .g2{margin:0;gap:6px;min-width:0}
+.ctl select{padding:7px 4px;font-size:12px;min-width:0}.ctl #go{width:auto;padding:7px 12px;font-size:12px}
+#status{font-size:10px}
+.legend{display:flex;justify-content:center;gap:10px;font-size:11px}.legend span::before{content:"";display:inline-block;width:12px;height:3px;background:var(--c);margin-right:4px;vertical-align:middle}
+.j .jh{display:flex;justify-content:space-between;gap:8px;font-weight:bold}.j textarea{width:100%;margin-top:8px;background:var(--field);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;font-size:12px;resize:vertical}
+.j .del{width:auto;padding:4px 12px;font-size:11px;background:var(--field);color:var(--dn);border:0}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.seg2 button{background:var(--card);color:var(--tx);border:1px solid var(--line)}.seg2 button.on{background:var(--ac);color:#111}
+#curve{height:130px}
 </style>
 </head>
 <body>
@@ -81,7 +124,9 @@ nav button{padding:9px 1px;font-size:10px;border:0}nav{gap:4px;padding-inline:6p
 <div class="sheet" id="sheet-themes" role="dialog" aria-modal="true" hidden><div class="box"><div class="h" data-i="theme"></div><div class="pick" id="themes"><button type="button" data-th="gray"><span class="ic"><i class="sw sw-gray"></i></span><span data-i="gray"></span><span class="ck">✓</span></button><button type="button" data-th="black"><span class="ic"><i class="sw sw-black"></i></span><span data-i="black"></span><span class="ck">✓</span></button><button type="button" data-th="white"><span class="ic"><i class="sw sw-white"></i></span><span data-i="white"></span><span class="ck">✓</span></button></div></div></div>
 
 <section class="tab on" id="t-sig">
-  <div class="card" id="mood">
+  <div class="tiles">
+    <button type="button" class="tile" data-go="ses"><span id="homeClock"></span><b data-i="tileSes"></b><small id="tileSesSub"></small></button>
+  <div class="tile" id="mood">
     <div class="h" data-i="fgTitle"></div>
     <svg viewBox="0 0 200 116" dir="ltr" aria-hidden="true">
       <g fill="none" stroke-width="16"><path d="M 10.0 97.7 A 90 90 0 0 1 25.9 48.9" stroke="#e5484d"/><path d="M 28.5 45.3 A 90 90 0 0 1 70.0 15.1" stroke="#f5803e"/><path d="M 74.3 13.7 A 90 90 0 0 1 125.7 13.7" stroke="#e8b923"/><path d="M 130.0 15.1 A 90 90 0 0 1 171.5 45.3" stroke="#8cc63f"/><path d="M 174.1 48.9 A 90 90 0 0 1 190.0 97.7" stroke="#1fae6e"/></g>
@@ -89,20 +134,25 @@ nav button{padding:9px 1px;font-size:10px;border:0}nav{gap:4px;padding-inline:6p
       <circle cx="100" cy="100" r="8" fill="var(--tx)"/>
     </svg>
     <div id="fgVal">—</div><div id="fgText"></div><div class="mu" id="fgDate"></div>
-    <div class="mu" data-i="fgNote"></div>
+    <div class="mu src" dir="ltr">alternative.me</div>
+  </div>
+  </div>
+  <div class="card" id="newsCard">
+    <div class="newsHead"><b data-i="newsTitle"></b><button type="button" id="ffBtn">Forex Factory ↗</button></div>
+    <div id="news"></div><div class="mu" data-i="newsShort"></div>
   </div>
   <div class="card">
-    <div class="g2">
+    <div class="ctl"><div class="g2">
       <select id="sym"></select>
-      <select id="tf"><option value="5m" data-i="m5">۵ دقیقه</option><option value="15m" selected data-i="m15">۱۵ دقیقه</option></select>
+      <select id="tf"><option value="1m" data-i="m1"></option><option value="5m" data-i="m5"></option><option value="15m" selected data-i="m15"></option><option value="30m" data-i="m30"></option><option value="1h" data-i="h1"></option><option value="4h" data-i="h4"></option><option value="1d" data-i="d1"></option><option value="1w" data-i="w1"></option></select>
     </div>
-    <button id="go" data-i="go">تحلیل کن</button>
+    <button id="go" data-i="go">تحلیل کن</button></div>
     <div class="mu" id="status"></div>
   </div>
   <div id="result" hidden>
     <div class="card"><div class="badge" id="badge"></div><div class="mu" id="why" style="text-align:center"></div></div>
     <div class="card" id="plan"></div>
-    <div class="card"><canvas id="chart" width="700" height="360"></canvas></div>
+    <div class="card"><canvas id="chart" width="700" height="360"></canvas><div class="legend" dir="ltr"><span style="--c:#f5a524">EMA 20</span><span style="--c:#2fbf71">EMA 50</span><span style="--c:#c06cf0">EMA 100</span><span style="--c:#ff5c5c">EMA 200</span></div></div>
     <div class="card" id="ind"></div>
     <div class="card" id="bt"></div>
   </div>
@@ -118,10 +168,21 @@ nav button{padding:9px 1px;font-size:10px;border:0}nav{gap:4px;padding-inline:6p
   <div class="card mu" data-i="wlNote"></div>
 </section>
 
-<section class="tab" id="t-mk">
+<section class="tab" id="t-ses">
+  <button type="button" class="back" data-go="sig" data-i="back"></button>
   <div class="card"><div class="h" data-i="sesTitle"></div><div class="mu" id="sesInfo"></div><div id="sesList"></div><div class="mu" data-i="sesNote"></div></div>
-  <div class="card"><div class="h" data-i="newsTitle"></div><div id="news"></div><div class="mu" data-i="newsNote"></div>
-    <button type="button" id="ffBtn" data-i="ffBtn"></button></div>
+</section>
+
+<section class="tab" id="t-jr">
+  <div class="seg2"><button type="button" data-jv="live" class="on" data-i="vLive"></button><button type="button" data-jv="hist" data-i="vHist"></button></div>
+  <div id="jLive">
+  <div class="card"><div class="h" data-i="jTitle"></div><div id="jStats"></div><div class="mu" data-i="jNote"></div></div>
+  <div id="jList"></div>
+  </div>
+  <div id="jHist" hidden>
+    <div class="card"><div class="h" id="hTitle"></div><div class="mu" id="hFrom" style="text-align:center"></div><div id="hStats"></div><div class="mu" data-i="hCurve"></div><canvas id="curve" width="700" height="260"></canvas><div class="mu" data-i="hNote"></div></div>
+    <div class="card" id="hList"></div>
+  </div>
 </section>
 
 <section class="tab" id="t-ai">
@@ -135,6 +196,7 @@ nav button{padding:9px 1px;font-size:10px;border:0}nav{gap:4px;padding-inline:6p
 </section>
 
 <section class="tab" id="t-set">
+  <div class="card"><p data-i="needLabel"></p><select id="need"><option value="5" data-i="need5"></option><option value="6" data-i="need6"></option><option value="7" data-i="need7"></option></select></div>
   <div class="card"><button type="button" class="setrow" id="langBtn" data-sheet="langs" aria-haspopup="dialog"><span class="ic">🌐</span><span data-i="lang"></span><span class="cur"></span></button><button type="button" class="setrow" id="themeBtn" data-sheet="themes" aria-haspopup="dialog"><span class="ic">🎨</span><span data-i="theme"></span><span class="cur"></span></button></div>
   <div class="card">
     <p data-i="keyLabel">کلید رایگان Gemini (از Google AI Studio)</p>
@@ -147,7 +209,7 @@ nav button{padding:9px 1px;font-size:10px;border:0}nav{gap:4px;padding-inline:6p
 <div class="mu" data-i="disc">⚠️ سیگنال‌ها محاسبه‌ی خودکار اندیکاتورها هستند، تضمین سود نیستند و توصیه‌ی مالی محسوب نمی‌شوند.</div>
 
 <nav>
-  <button class="on" data-t="sig" data-i="navSig">سیگنال</button><button data-t="wl" data-i="navWl">واچ‌لیست</button><button data-t="mk" data-i="navMk">سشن و خبر</button><button data-t="ai" data-i="navAi">تحلیل AI</button>
+  <button class="on" data-t="sig" data-i="navSig">سیگنال</button><button data-t="wl" data-i="navWl">واچ‌لیست</button><button data-t="jr" data-i="navJr">ژورنال</button><button data-t="ai" data-i="navAi">تحلیل AI</button>
   <button data-t="px" data-i="navPx">قیمت‌ها</button><button data-t="set" data-i="navSet">تنظیمات</button>
 </nav>
 
@@ -166,9 +228,16 @@ function macd(c){const f=ema(c,12),s=ema(c,26),line=c.map((_,i)=>s[i]==null?null
 function atr(k,p=14){const o=Array(k.length).fill(null);let a=0;
   for(let i=1;i<k.length;i++){const t=Math.max(k[i].h-k[i].l,Math.abs(k[i].h-k[i-1].c),Math.abs(k[i].l-k[i-1].c));
     if(i<=p)a+=t/p;else a=(a*(p-1)+t)/p;if(i>=p)o[i]=a}return o}
+// Williams fractal (2 candles on each side). A fractal at j is only known after candle j+2 closes (no look-ahead).
+function fractals(k){const up=[],dn=[];let u=null,d=null;
+  for(let i=0;i<k.length;i++){if(i>=4){const j=i-2,n=[j-2,j-1,j+1,j+2];
+      if(n.every(x=>k[j].h>k[x].h))u=k[j].h;if(n.every(x=>k[j].l<k[x].l))d=k[j].l}
+    up.push(u);dn.push(d)}return{up,dn}}
 function compute(k){const c=k.map(x=>x.c),v=k.map(x=>x.v);
   const volAvg=v.map((_,i)=>i<20?null:v.slice(i-20,i).reduce((a,b)=>a+b,0)/20);
-  return{c,rsi:rsi(c),m:macd(c),mom:c.map((x,i)=>i<10?null:(x/c[i-10]-1)*100),volAvg,atr:atr(k),e50:ema(c,50),e200:ema(c,200)}}
+  return{c,rsi:rsi(c),m:macd(c),mom:c.map((x,i)=>i<10?null:(x/c[i-10]-1)*100),volAvg,atr:atr(k),fr:fractals(k),e20:ema(c,20),e50:ema(c,50),e100:ema(c,100),e200:ema(c,200)}}
+// how many of the 7 checks must agree (5, 6 or 7)
+let NEED=6;
 // score: positive = bullish
 function evaluate(k,d,i){const r=d.rsi[i],h=d.m.hist[i],hp=d.m.hist[i-1],mo=d.mom[i],vr=d.volAvg[i]?k[i].v/d.volAvg[i]:0;
   const parts=[];
@@ -177,15 +246,32 @@ function evaluate(k,d,i){const r=d.rsi[i],h=d.m.hist[i],hp=d.m.hist[i-1],mo=d.mo
   add('MACD', h>0&&h>hp?1 : h<0&&h<hp?-1 : 0);
   add('مومنتوم', mo>0?1:mo<0?-1:0);
   add('حجم', vr>=1.2?(k[i].c>k[i].o?1:k[i].c<k[i].o?-1:0):0);
-  add('روند EMA', d.c[i]>d.e50[i]&&d.e50[i]>d.e200[i]?1 : d.c[i]<d.e50[i]&&d.e50[i]<d.e200[i]?-1 : 0);
+  const price=d.c[i],fu=d.fr.up[i],fd=d.fr.dn[i];
+  add('فراکتال', fu!=null&&price>fu?1 : fd!=null&&price<fd?-1 : 0);
+  const e=[d.e20[i],d.e50[i],d.e100[i],d.e200[i]],ready=e.every(x=>x!=null);
+  add('چینش EMA', !ready?0 : e[0]>e[1]&&e[1]>e[2]&&e[2]>e[3]?1 : e[0]<e[1]&&e[1]<e[2]&&e[2]<e[3]?-1 : 0);
+  add('قیمت و EMA', !ready?0 : e.every(x=>price>x)?1 : e.every(x=>price<x)?-1 : 0);
+  // entry only when all 7 agree
   const score=parts.reduce((a,p)=>a+p.val,0);
-  let side=score>=4?'buy':score<=-4?'sell':'wait';
+  const nb=parts.filter(p=>p.val>0).length,ns=parts.filter(p=>p.val<0).length;
+  // no signal until EMA200 exists
+  let side=!ready?'wait':nb>=NEED?'buy':ns>=NEED?'sell':'wait';
   return{side,score,parts,r,h,mo,vr}}
 function levels(side,price,a){const s=side==='buy'?1:-1;
   const zone=[price,price-s*0.4*a].sort((x,y)=>x-y),entry=price-s*0.2*a,stop=entry-s*1.5*a,risk=1.5*a;
   return{zone,entry,stop,tp1:entry+s*1.5*risk,tp2:entry+s*2.5*risk}}
+// journal outcome: uses only candles that closed after the signal candle
+function resolve(e,k,step){const s=e.side==='buy'?1:-1,after=k.filter(x=>x.close>e.t);
+  if(!after.length)return{status:e.status};
+  if(k[0].close>e.t+step)return{status:'unknown'};
+  let filled=false;
+  for(let i=0;i<after.length;i++){const x=after[i],hitS=s>0?x.l<=e.stop:x.h>=e.stop,hitT=s>0?x.h>=e.tp:x.l<=e.tp;
+    if(!filled){if(s>0?x.l<=e.entry:x.h>=e.entry){filled=true;if(hitS)return{status:'sl'};continue}
+      if(i>=19)return{status:'missed'};continue}
+    if(hitS)return{status:'sl'};if(hitT)return{status:'tp'}}
+  return{status:filled?'open':'wait'}}
 // history test: enter at next open, exit at TP1 or stop; both in one candle = stop; 0.1% fee per side
-function backtest(k,d){let n=0,w=0,total=0,i=200;
+function backtest(k,d){let n=0,w=0,total=0,i=200;const trades=[];
   while(i<k.length-1){const e=evaluate(k,d,i);
     if(e.side==='wait'||evaluate(k,d,i-1).side===e.side){i++;continue}
     const s=e.side==='buy'?1:-1,en=k[i+1].o,risk=1.5*d.atr[i],stop=en-s*risk,tp=en+s*1.5*risk;
@@ -193,8 +279,8 @@ function backtest(k,d){let n=0,w=0,total=0,i=200;
     for(;j<k.length;j++){const hitS=s>0?k[j].l<=stop:k[j].h>=stop,hitT=s>0?k[j].h>=tp:k[j].l<=tp;
       if(hitS){exit=stop;break}if(hitT){exit=tp;break}}
     if(exit===null)break;
-    const pnl=s*(exit-en)/en*100-0.2;n++;if(pnl>0)w++;total+=pnl;i=j+1}
-  return{n,w,total}}
+    const pnl=s*(exit-en)/en*100-0.2;n++;if(pnl>0)w++;total+=pnl;trades.push({t:k[i].close,side:e.side,pnl});i=j+1}
+  return{n,w,total,trades}}
 </script>
 
 <script>
@@ -202,7 +288,7 @@ const $=id=>document.getElementById(id);
 const tg=window.Telegram&&window.Telegram.WebApp;if(tg){tg.ready();tg.expand()}
 const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return''}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
 const fmt=x=>x.toLocaleString('en-US',Math.abs(x)>=1?{maximumFractionDigits:Math.abs(x)>100?2:4}:{maximumSignificantDigits:5});
-const I18N={"fa": {"title": "دستیار سیگنال", "btc": "بیت‌کوین BTC", "eth": "اتریوم ETH", "sol": "سولانا SOL", "paxg": "طلا (PAXG ≈ انس)", "m5": "۵ دقیقه", "m15": "۱۵ دقیقه", "go": "تحلیل کن", "aiBtn": "تحلیل تکنیکال با هوش مصنوعی", "aiHint": "اول در بخش «سیگنال» یک تحلیل بگیر، بعد این دکمه را بزن.", "loading": "در حال دریافت…", "pxBtn": "به‌روزرسانی قیمت‌ها", "source": "منبع: tgju.org (دسترسی غیررسمی) و Binance. زمان هر نرخ کنارش نوشته می‌شود.", "keyLabel": "کلید رایگان Gemini (از Google AI Studio)", "keyNote": "کلید فقط روی همین دستگاه ذخیره می‌شود و برای تحلیل مستقیم به گوگل فرستاده می‌شود.", "save": "ذخیره", "saved": "ذخیره شد ✓", "notSaved": "ذخیره نشد", "lang": "زبان", "theme": "تم", "gray": "خاکستری", "black": "مشکی", "white": "سفید", "disc": "⚠️ سیگنال‌ها محاسبه‌ی خودکار اندیکاتورها هستند، تضمین سود نیستند و توصیه‌ی مالی محسوب نمی‌شوند.", "navSig": "سیگنال", "navAi": "تحلیل AI", "navPx": "قیمت‌ها", "navSet": "تنظیمات", "buy": "🟢 سیگنال خرید", "sell": "🔴 سیگنال فروش / خروج", "wait": "🟡 صبر کن", "fetching": "در حال دریافت داده…", "noData": "داده کافی نیست", "lastCandle": "آخرین کندل بسته‌شده: ", "fetchErr": "خطا در دریافت داده: ", "score": "امتیاز {0} از ۵ (حداقل قدر مطلق ۴ برای سیگنال)", "price": "قیمت", "zone": "منطقه ورود", "noSignal": "فعلاً سیگنالی نیست", "entry": "نقطه ورود", "stop": "حد ضرر", "tp1": "خروج اول (TP1)", "tp2": "خروج دوم (TP2)", "hist": "هیستوگرام MACD", "mom": "مومنتوم (10)", "volr": "حجم نسبت به میانگین ۲۰", "vote": "رأی ", "vMom": "مومنتوم", "vVol": "حجم", "vEma": "روند EMA", "bull": "صعودی", "bear": "نزولی", "neutral": "خنثی", "btTitle": "تست روی گذشته‌ی نزدیک (کارمزد ۰٫۱٪)", "trades": "تعداد معاملات", "winRate": "درصد برد", "total": "جمع سود/زیان", "btNote": "ورود در تست: قیمت باز شدن کندل بعد؛ خروج: TP1 یا حد ضرر", "needKey": "اول کلید Gemini را در تنظیمات وارد کن.", "needSig": "اول در بخش سیگنال تحلیل بگیر.", "analyzing": "در حال تحلیل…", "empty": "پاسخ خالی", "aiFail": "تحلیل انجام نشد ({0}). کلید، اینترنت یا سهمیه رایگان را بررسی کن.", "today": "امروز ", "lastClose": "آخرین پایانی ", "usd": "دلار آزاد", "usdt": "تتر", "g18": "طلای ۱۸ عیار (گرم)", "coin": "سکه امامی", "ons": "انس جهانی طلا", "toman": " تومان", "na": "در دسترس نیست", "paxgT": "PAXG (توکن طلا)", "fgTitle": "حال بازار کریپتو", "f0": "ترس شدید 😰", "f1": "ترس و استرس 😟", "f2": "خنثی 😐", "f3": "خوش‌بینی 🙂", "f4": "طمع شدید 🤑", "fgNote": "شاخص ترس و طمع کل بازار کریپتو (روزانه)، نه فقط ارز انتخابی و نه طلا. سبز بودن به معنی سیگنال خرید نیست. منبع: alternative.me", "fgNA": "شاخص فعلاً در دسترس نیست", "updated": "تاریخ داده: ", "navWl": "واچ‌لیست", "wlTitle": "واچ‌لیست من", "wlHint": "برای دیدن سیگنال، روی اسم هر نماد بزن.", "add": "افزودن", "ph": "نماد، مثلاً PEPE", "quick": "افزودن سریع", "checking": "در حال بررسی…", "added": "اضافه شد ✓", "exists": "از قبل در لیست است", "notFound": "این نماد در Binance پیدا نشد", "netErr": "بررسی نماد انجام نشد. اینترنت یا دسترسی به Binance را چک کن.", "badSym": "فقط حروف انگلیسی و عدد وارد کن", "remove": "حذف", "emptyWl": "واچ‌لیست خالی است. یک نماد اضافه کن.", "silver": "نقره", "wti": "نفت WTI", "brent": "نفت برنت", "gas": "گاز طبیعی", "eur": "یورو (EUR/USDT)", "fut": "فیوچرز", "stale": "⚠️ داده قدیمی است (احتمالاً بازار بسته است). به این سیگنال تکیه نکن.", "wlNote": "قیمت‌ها و تغییر ۲۴ ساعته از Binance. نمادهای «فیوچرز» قیمت قرارداد دائمی Binance هستند و ممکن است با قیمت بروکر فارکس فرق داشته باشند.", "closeTag": "پایانی", "navMk": "سشن و خبر", "sesTitle": "سشن‌های فارکس", "sydney": "سیدنی", "tokyo": "توکیو", "london": "لندن", "newyork": "نیویورک", "open": "باز است", "closed": "بسته است", "closesIn": "تا بسته شدن: ", "opensIn": "تا باز شدن: ", "sesNote": "ساعت‌ها به وقت گوشی تو نشان داده می‌شوند و تقریبی‌اند. تعطیلات رسمی حساب نشده‌اند.", "weekend": "🌙 بازار فارکس الان تعطیل آخر هفته است.", "overlap": "🔥 هم‌پوشانی لندن و نیویورک", "newsTitle": "اخبار مهم اقتصادی", "newsNote": "فقط خبرهای با اهمیت بالا. منبع این تقویم TradingView است، نه Forex Factory؛ ممکن است زبانش انگلیسی باشد. منطقه‌ی زمانی داخل تقویم را بررسی کن.", "ffBtn": "باز کردن Forex Factory ↗", "hm": "{h} ساعت و {m} دقیقه"}, "en": {"title": "Signal Assistant", "btc": "Bitcoin BTC", "eth": "Ethereum ETH", "sol": "Solana SOL", "paxg": "Gold (PAXG ≈ ounce)", "m5": "5 minutes", "m15": "15 minutes", "go": "Analyze", "aiBtn": "AI technical analysis", "aiHint": "First run an analysis in the Signal tab, then tap this button.", "loading": "Loading…", "pxBtn": "Refresh prices", "source": "Source: tgju.org (unofficial access) and Binance. Each rate shows its time.", "keyLabel": "Free Gemini key (from Google AI Studio)", "keyNote": "The key is saved only on this device and sent directly to Google for analysis.", "save": "Save", "saved": "Saved ✓", "notSaved": "Not saved", "lang": "Language", "theme": "Theme", "gray": "Gray", "black": "Black", "white": "White", "disc": "⚠️ Signals are automatic indicator calculations. They do not guarantee profit and are not financial advice.", "navSig": "Signal", "navAi": "AI analysis", "navPx": "Prices", "navSet": "Settings", "buy": "🟢 Buy signal", "sell": "🔴 Sell / exit signal", "wait": "🟡 Wait", "fetching": "Fetching data…", "noData": "Not enough data", "lastCandle": "Last closed candle: ", "fetchErr": "Data error: ", "score": "Score {0} of 5 (a signal needs at least ±4)", "price": "Price", "zone": "Entry zone", "noSignal": "No signal for now", "entry": "Entry point", "stop": "Stop loss", "tp1": "First exit (TP1)", "tp2": "Second exit (TP2)", "hist": "MACD histogram", "mom": "Momentum (10)", "volr": "Volume vs 20 average", "vote": "Vote: ", "vMom": "Momentum", "vVol": "Volume", "vEma": "EMA trend", "bull": "Bullish", "bear": "Bearish", "neutral": "Neutral", "btTitle": "Recent backtest (0.1% fee)", "trades": "Trades", "winRate": "Win rate", "total": "Total profit/loss", "btNote": "Test entry: next candle open; exit: TP1 or stop loss", "needKey": "First enter your Gemini key in Settings.", "needSig": "First run an analysis in the Signal tab.", "analyzing": "Analyzing…", "empty": "Empty response", "aiFail": "Analysis failed ({0}). Check the key, internet or free quota.", "today": "Today ", "lastClose": "Last close ", "usd": "US dollar (free market)", "usdt": "Tether", "g18": "18k gold (gram)", "coin": "Emami coin", "ons": "Global gold ounce", "toman": " Toman", "na": "Unavailable", "paxgT": "PAXG (gold token)", "fgTitle": "Crypto market mood", "f0": "Extreme fear 😰", "f1": "Fear / stress 😟", "f2": "Neutral 😐", "f3": "Optimism 🙂", "f4": "Extreme greed 🤑", "fgNote": "Daily Fear & Greed Index for the whole crypto market, not just the selected coin or gold. Green is not a buy signal. Source: alternative.me", "fgNA": "Index unavailable right now", "updated": "Data date: ", "navWl": "Watchlist", "wlTitle": "My watchlist", "wlHint": "Tap a symbol to see its signal.", "add": "Add", "ph": "Symbol, e.g. PEPE", "quick": "Quick add", "checking": "Checking…", "added": "Added ✓", "exists": "Already in the list", "notFound": "Symbol not found on Binance", "netErr": "Could not check the symbol. Check your internet or Binance access.", "badSym": "Use English letters and numbers only", "remove": "Remove", "emptyWl": "Your watchlist is empty. Add a symbol.", "silver": "Silver", "wti": "WTI oil", "brent": "Brent oil", "gas": "Natural gas", "eur": "Euro (EUR/USDT)", "fut": "Futures", "stale": "⚠️ Data is old (the market is probably closed). Do not rely on this signal.", "wlNote": "Prices and 24h change from Binance. “Futures” symbols are Binance perpetual contract prices and may differ from your forex broker.", "closeTag": "last close", "navMk": "Market", "sesTitle": "Forex sessions", "sydney": "Sydney", "tokyo": "Tokyo", "london": "London", "newyork": "New York", "open": "Open", "closed": "Closed", "closesIn": "Closes in ", "opensIn": "Opens in ", "sesNote": "Times are shown in your phone’s time and are approximate. Public holidays are not included.", "weekend": "🌙 The forex market is closed for the weekend.", "overlap": "🔥 London / New York overlap", "newsTitle": "Important economic news", "newsNote": "High-importance events only. This calendar comes from TradingView, not Forex Factory. Check the time zone shown inside the calendar.", "ffBtn": "Open Forex Factory ↗", "hm": "{h}h {m}m"}, "ar": {"title": "مساعد الإشارات", "btc": "بيتكوين BTC", "eth": "إيثيريوم ETH", "sol": "سولانا SOL", "paxg": "الذهب (PAXG ≈ أونصة)", "m5": "5 دقائق", "m15": "15 دقيقة", "go": "حلّل", "aiBtn": "تحليل فني بالذكاء الاصطناعي", "aiHint": "أجرِ تحليلاً في تبويب «الإشارة» أولاً ثم اضغط هذا الزر.", "loading": "جارٍ التحميل…", "pxBtn": "تحديث الأسعار", "source": "المصدر: tgju.org (وصول غير رسمي) و Binance. يظهر وقت كل سعر بجانبه.", "keyLabel": "مفتاح Gemini المجاني (من Google AI Studio)", "keyNote": "يُحفظ المفتاح على هذا الجهاز فقط ويُرسل مباشرة إلى Google للتحليل.", "save": "حفظ", "saved": "تم الحفظ ✓", "notSaved": "لم يُحفظ", "lang": "اللغة", "theme": "المظهر", "gray": "رمادي", "black": "أسود", "white": "أبيض", "disc": "⚠️ الإشارات حسابات آلية للمؤشرات، لا تضمن الربح وليست نصيحة مالية.", "navSig": "الإشارة", "navAi": "تحليل AI", "navPx": "الأسعار", "navSet": "الإعدادات", "buy": "🟢 إشارة شراء", "sell": "🔴 إشارة بيع / خروج", "wait": "🟡 انتظر", "fetching": "جارٍ جلب البيانات…", "noData": "البيانات غير كافية", "lastCandle": "آخر شمعة مغلقة: ", "fetchErr": "خطأ في جلب البيانات: ", "score": "النتيجة {0} من 5 (تتطلب الإشارة ±4 على الأقل)", "price": "السعر", "zone": "منطقة الدخول", "noSignal": "لا توجد إشارة حالياً", "entry": "نقطة الدخول", "stop": "وقف الخسارة", "tp1": "الخروج الأول (TP1)", "tp2": "الخروج الثاني (TP2)", "hist": "مدرج MACD", "mom": "الزخم (10)", "volr": "الحجم مقارنة بمتوسط 20", "vote": "تصويت ", "vMom": "الزخم", "vVol": "الحجم", "vEma": "اتجاه EMA", "bull": "صاعد", "bear": "هابط", "neutral": "محايد", "btTitle": "اختبار على الفترة الأخيرة (عمولة 0.1%)", "trades": "عدد الصفقات", "winRate": "نسبة الربح", "total": "مجموع الربح/الخسارة", "btNote": "الدخول: افتتاح الشمعة التالية؛ الخروج: TP1 أو وقف الخسارة", "needKey": "أدخل مفتاح Gemini في الإعدادات أولاً.", "needSig": "أجرِ تحليلاً في تبويب الإشارة أولاً.", "analyzing": "جارٍ التحليل…", "empty": "استجابة فارغة", "aiFail": "فشل التحليل ({0}). تحقق من المفتاح أو الإنترنت أو الحصة المجانية.", "today": "اليوم ", "lastClose": "آخر إغلاق ", "usd": "الدولار (السوق الحرة)", "usdt": "تيثر", "g18": "ذهب عيار 18 (غرام)", "coin": "مسكوكة إمامي", "ons": "أونصة الذهب العالمية", "toman": " تومان", "na": "غير متوفر", "paxgT": "PAXG (رمز الذهب)", "fgTitle": "مزاج سوق العملات الرقمية", "f0": "خوف شديد 😰", "f1": "خوف وتوتر 😟", "f2": "محايد 😐", "f3": "تفاؤل 🙂", "f4": "طمع شديد 🤑", "fgNote": "مؤشر الخوف والطمع اليومي لسوق العملات الرقمية كله، وليس للعملة المختارة أو الذهب. اللون الأخضر ليس إشارة شراء. المصدر: alternative.me", "fgNA": "المؤشر غير متوفر حالياً", "updated": "تاريخ البيانات: ", "navWl": "المتابعة", "wlTitle": "قائمة المتابعة", "wlHint": "اضغط على الرمز لرؤية إشارته.", "add": "إضافة", "ph": "الرمز، مثل PEPE", "quick": "إضافة سريعة", "checking": "جارٍ التحقق…", "added": "تمت الإضافة ✓", "exists": "موجود في القائمة مسبقاً", "notFound": "الرمز غير موجود في Binance", "netErr": "تعذر التحقق من الرمز. تحقق من الإنترنت أو الوصول إلى Binance.", "badSym": "استخدم الحروف الإنجليزية والأرقام فقط", "remove": "حذف", "emptyWl": "قائمة المتابعة فارغة. أضف رمزاً.", "silver": "الفضة", "wti": "نفط WTI", "brent": "نفط برنت", "gas": "الغاز الطبيعي", "eur": "اليورو (EUR/USDT)", "fut": "عقود آجلة", "stale": "⚠️ البيانات قديمة (السوق مغلق غالباً). لا تعتمد على هذه الإشارة.", "wlNote": "الأسعار وتغير 24 ساعة من Binance. رموز «العقود الآجلة» هي أسعار العقود الدائمة في Binance وقد تختلف عن وسيط الفوركس.", "closeTag": "إغلاق", "navMk": "السوق", "sesTitle": "جلسات الفوركس", "sydney": "سيدني", "tokyo": "طوكيو", "london": "لندن", "newyork": "نيويورك", "open": "مفتوحة", "closed": "مغلقة", "closesIn": "تغلق بعد: ", "opensIn": "تفتح بعد: ", "sesNote": "الأوقات معروضة بتوقيت هاتفك وهي تقريبية. العطل الرسمية غير محسوبة.", "weekend": "🌙 سوق الفوركس مغلق لعطلة نهاية الأسبوع.", "overlap": "🔥 تداخل لندن ونيويورك", "newsTitle": "الأخبار الاقتصادية المهمة", "newsNote": "الأحداث عالية الأهمية فقط. مصدر التقويم TradingView وليس Forex Factory. تحقق من المنطقة الزمنية داخل التقويم.", "ffBtn": "فتح Forex Factory ↗", "hm": "{h} ساعة و{m} دقيقة"}};
+const I18N={"fa": {"title": "دستیار سیگنال", "btc": "بیت‌کوین BTC", "eth": "اتریوم ETH", "sol": "سولانا SOL", "paxg": "طلا (PAXG ≈ انس)", "m5": "۵ دقیقه", "m15": "۱۵ دقیقه", "go": "تحلیل کن", "aiBtn": "تحلیل تکنیکال با هوش مصنوعی", "aiHint": "اول در بخش «سیگنال» یک تحلیل بگیر، بعد این دکمه را بزن.", "loading": "در حال دریافت…", "pxBtn": "به‌روزرسانی قیمت‌ها", "source": "منبع: tgju.org (دسترسی غیررسمی) و Binance. زمان هر نرخ کنارش نوشته می‌شود.", "keyLabel": "کلید رایگان Gemini (از Google AI Studio)", "keyNote": "کلید فقط روی همین دستگاه ذخیره می‌شود و برای تحلیل مستقیم به گوگل فرستاده می‌شود.", "save": "ذخیره", "saved": "ذخیره شد ✓", "notSaved": "ذخیره نشد", "lang": "زبان", "theme": "تم", "gray": "خاکستری", "black": "مشکی", "white": "سفید", "disc": "⚠️ سیگنال‌ها محاسبه‌ی خودکار اندیکاتورها هستند، تضمین سود نیستند و توصیه‌ی مالی محسوب نمی‌شوند.", "navSig": "سیگنال", "navAi": "تحلیل AI", "navPx": "قیمت‌ها", "navSet": "تنظیمات", "buy": "🟢 سیگنال خرید", "sell": "🔴 سیگنال فروش / خروج", "wait": "🟡 صبر کن", "fetching": "در حال دریافت داده…", "noData": "داده کافی نیست", "lastCandle": "آخرین کندل بسته‌شده: ", "fetchErr": "خطا در دریافت داده: ", "score": "امتیاز {0} از ۵ (حداقل قدر مطلق ۴ برای سیگنال)", "price": "قیمت", "zone": "منطقه ورود", "noSignal": "فعلاً سیگنالی نیست", "entry": "نقطه ورود", "stop": "حد ضرر", "tp1": "خروج اول (TP1)", "tp2": "خروج دوم (TP2)", "hist": "هیستوگرام MACD", "mom": "مومنتوم (10)", "volr": "حجم نسبت به میانگین ۲۰", "vote": "رأی ", "vMom": "مومنتوم", "vVol": "حجم", "vEma": "روند EMA", "bull": "صعودی", "bear": "نزولی", "neutral": "خنثی", "btTitle": "تست روی گذشته‌ی نزدیک (کارمزد ۰٫۱٪)", "trades": "تعداد معاملات", "winRate": "درصد برد", "total": "جمع سود/زیان", "btNote": "ورود در تست: قیمت باز شدن کندل بعد؛ خروج: TP1 یا حد ضرر", "needKey": "اول کلید Gemini را در تنظیمات وارد کن.", "needSig": "اول در بخش سیگنال تحلیل بگیر.", "analyzing": "در حال تحلیل…", "empty": "پاسخ خالی", "aiFail": "تحلیل انجام نشد ({0}). کلید، اینترنت یا سهمیه رایگان را بررسی کن.", "today": "امروز ", "lastClose": "آخرین پایانی ", "usd": "دلار آزاد", "usdt": "تتر", "g18": "طلای ۱۸ عیار (گرم)", "coin": "سکه امامی", "ons": "انس جهانی طلا", "toman": " تومان", "na": "در دسترس نیست", "paxgT": "PAXG (توکن طلا)", "fgTitle": "حال بازار کریپتو", "f0": "ترس شدید 😰", "f1": "ترس و استرس 😟", "f2": "خنثی 😐", "f3": "خوش‌بینی 🙂", "f4": "طمع شدید 🤑", "fgNote": "شاخص ترس و طمع کل بازار کریپتو (روزانه)، نه فقط ارز انتخابی و نه طلا. سبز بودن به معنی سیگنال خرید نیست. منبع: alternative.me", "fgNA": "شاخص فعلاً در دسترس نیست", "updated": "تاریخ داده: ", "navWl": "واچ‌لیست", "wlTitle": "واچ‌لیست من", "wlHint": "برای دیدن سیگنال، روی اسم هر نماد بزن.", "add": "افزودن", "ph": "نماد، مثلاً PEPE", "quick": "افزودن سریع", "checking": "در حال بررسی…", "added": "اضافه شد ✓", "exists": "از قبل در لیست است", "notFound": "این نماد در Binance پیدا نشد", "netErr": "بررسی نماد انجام نشد. اینترنت یا دسترسی به Binance را چک کن.", "badSym": "فقط حروف انگلیسی و عدد وارد کن", "remove": "حذف", "emptyWl": "واچ‌لیست خالی است. یک نماد اضافه کن.", "silver": "نقره", "wti": "نفت WTI", "brent": "نفت برنت", "gas": "گاز طبیعی", "eur": "یورو (EUR/USDT)", "fut": "فیوچرز", "stale": "⚠️ داده قدیمی است (احتمالاً بازار بسته است). به این سیگنال تکیه نکن.", "wlNote": "قیمت‌ها و تغییر ۲۴ ساعته از Binance. نمادهای «فیوچرز» قیمت قرارداد دائمی Binance هستند و ممکن است با قیمت بروکر فارکس فرق داشته باشند.", "closeTag": "پایانی", "navMk": "سشن و خبر", "sesTitle": "سشن‌های فارکس", "sydney": "سیدنی", "tokyo": "توکیو", "london": "لندن", "newyork": "نیویورک", "open": "باز است", "closed": "بسته است", "closesIn": "تا بسته شدن: ", "opensIn": "تا باز شدن: ", "sesNote": "ساعت‌ها به وقت گوشی تو نشان داده می‌شوند و تقریبی‌اند. تعطیلات رسمی حساب نشده‌اند.", "weekend": "🌙 بازار فارکس الان تعطیل آخر هفته است.", "overlap": "🔥 هم‌پوشانی لندن و نیویورک", "newsTitle": "اخبار مهم اقتصادی", "newsNote": "فقط خبرهای با اهمیت بالا. منبع این تقویم TradingView است، نه Forex Factory؛ ممکن است زبانش انگلیسی باشد. منطقه‌ی زمانی داخل تقویم را بررسی کن.", "ffBtn": "باز کردن Forex Factory ↗", "hm": "{h} ساعت و {m} دقیقه", "tileSes": "سشن‌ها", "tileNews": "اخبار اقتصادی", "back": "بازگشت", "tileNewsSub": "خبرهای مهم", "tileClosed": "بازار تعطیل است", "newsShort": "خبرهای با اهمیت بالا · منبع: TradingView", "m1": "۱ دقیقه", "m30": "۳۰ دقیقه", "h1": "۱ ساعته", "h4": "۴ ساعته", "w1": "هفتگی", "noTrend": "⚠️ سابقه‌ی کافی برای EMA200 نیست؛ در این تایم‌فریم سیگنال داده نمی‌شود.", "d1": "روزانه", "vFr": "فراکتال", "vStack": "چینش EMA (20/50/100/200)", "vPrice": "قیمت نسبت به ۴ EMA", "frUp": "آخرین فراکتال سقف", "frDn": "آخرین فراکتال کف", "score7": "تأیید خرید: {b} از ۷ | تأیید فروش: {s} از ۷ (حداقل لازم: {n})", "needLabel": "سخت‌گیری سیگنال", "need5": "۵ از ۷ (سیگنال بیشتر)", "need6": "۶ از ۷ (متعادل)", "need7": "۷ از ۷ (سخت‌گیرانه)", "navJr": "ژورنال", "jTitle": "ژورنال سیگنال‌ها", "jNote": "فقط سیگنال‌های نمادی که باز کرده‌ای، تا وقتی برنامه باز است، ثبت می‌شوند. نتیجه فرضی است (معامله‌ی واقعی نیست): ورود در «نقطه ورود»، خروج در TP1 یا حد ضرر، با کارمزد ۰٫۲٪. اگر ترتیب برخورد معلوم نباشد، محتاطانه حساب می‌شود. فقط روی همین گوشی ذخیره می‌شود.", "jEmpty": "هنوز سیگنالی ثبت نشده است.", "jWait": "⏳ منتظر نقطه ورود", "jOpen": "🔵 باز", "jTp": "✅ رسید به TP1", "jSl": "❌ حد ضرر", "jMissed": "⚪ به نقطه ورود نرسید", "jUnknown": "❔ نتیجه نامعلوم", "jCount": "تمام‌شده", "jRate": "درصد برد", "jSum": "جمع فرضی", "jMyNote": "یادداشت من (دلیل، احساس، درس)…", "jDel": "حذف", "jConfirm": "برای حذف دوباره بزن", "jBuy": "خرید", "jSell": "فروش", "vLive": "ثبت زنده", "vHist": "تاریخچه‌ی گذشته", "hNote": "آزمایش فرضی همین قانون روی کندل‌های گذشته‌ی نمادی که در تب سیگنال باز است. ورود: باز شدن کندل بعد؛ خروج: TP1 یا حد ضرر؛ کارمزد ۰٫۲٪. روش ورود با «ثبت زنده» فرق دارد. لغزش قیمت و هزینه‌ی فاندینگ حساب نشده‌اند. نتیجه‌ی گذشته تضمین آینده نیست.", "hEmpty": "اول در تب سیگنال یک تحلیل بگیر. اگر معامله‌ای در گذشته نباشد، اینجا خالی می‌ماند.", "hWins": "برد", "hLosses": "باخت", "hAvg": "میانگین هر معامله", "hDd": "بیشترین افت از قله", "hCurve": "برآیند تجمعی (جمع درصدها)", "hFrom": "داده از ", "hTrades": "آخرین معامله‌ها"}, "en": {"title": "Signal Assistant", "btc": "Bitcoin BTC", "eth": "Ethereum ETH", "sol": "Solana SOL", "paxg": "Gold (PAXG ≈ ounce)", "m5": "5 minutes", "m15": "15 minutes", "go": "Analyze", "aiBtn": "AI technical analysis", "aiHint": "First run an analysis in the Signal tab, then tap this button.", "loading": "Loading…", "pxBtn": "Refresh prices", "source": "Source: tgju.org (unofficial access) and Binance. Each rate shows its time.", "keyLabel": "Free Gemini key (from Google AI Studio)", "keyNote": "The key is saved only on this device and sent directly to Google for analysis.", "save": "Save", "saved": "Saved ✓", "notSaved": "Not saved", "lang": "Language", "theme": "Theme", "gray": "Gray", "black": "Black", "white": "White", "disc": "⚠️ Signals are automatic indicator calculations. They do not guarantee profit and are not financial advice.", "navSig": "Signal", "navAi": "AI analysis", "navPx": "Prices", "navSet": "Settings", "buy": "🟢 Buy signal", "sell": "🔴 Sell / exit signal", "wait": "🟡 Wait", "fetching": "Fetching data…", "noData": "Not enough data", "lastCandle": "Last closed candle: ", "fetchErr": "Data error: ", "score": "Score {0} of 5 (a signal needs at least ±4)", "price": "Price", "zone": "Entry zone", "noSignal": "No signal for now", "entry": "Entry point", "stop": "Stop loss", "tp1": "First exit (TP1)", "tp2": "Second exit (TP2)", "hist": "MACD histogram", "mom": "Momentum (10)", "volr": "Volume vs 20 average", "vote": "Vote: ", "vMom": "Momentum", "vVol": "Volume", "vEma": "EMA trend", "bull": "Bullish", "bear": "Bearish", "neutral": "Neutral", "btTitle": "Recent backtest (0.1% fee)", "trades": "Trades", "winRate": "Win rate", "total": "Total profit/loss", "btNote": "Test entry: next candle open; exit: TP1 or stop loss", "needKey": "First enter your Gemini key in Settings.", "needSig": "First run an analysis in the Signal tab.", "analyzing": "Analyzing…", "empty": "Empty response", "aiFail": "Analysis failed ({0}). Check the key, internet or free quota.", "today": "Today ", "lastClose": "Last close ", "usd": "US dollar (free market)", "usdt": "Tether", "g18": "18k gold (gram)", "coin": "Emami coin", "ons": "Global gold ounce", "toman": " Toman", "na": "Unavailable", "paxgT": "PAXG (gold token)", "fgTitle": "Crypto market mood", "f0": "Extreme fear 😰", "f1": "Fear / stress 😟", "f2": "Neutral 😐", "f3": "Optimism 🙂", "f4": "Extreme greed 🤑", "fgNote": "Daily Fear & Greed Index for the whole crypto market, not just the selected coin or gold. Green is not a buy signal. Source: alternative.me", "fgNA": "Index unavailable right now", "updated": "Data date: ", "navWl": "Watchlist", "wlTitle": "My watchlist", "wlHint": "Tap a symbol to see its signal.", "add": "Add", "ph": "Symbol, e.g. PEPE", "quick": "Quick add", "checking": "Checking…", "added": "Added ✓", "exists": "Already in the list", "notFound": "Symbol not found on Binance", "netErr": "Could not check the symbol. Check your internet or Binance access.", "badSym": "Use English letters and numbers only", "remove": "Remove", "emptyWl": "Your watchlist is empty. Add a symbol.", "silver": "Silver", "wti": "WTI oil", "brent": "Brent oil", "gas": "Natural gas", "eur": "Euro (EUR/USDT)", "fut": "Futures", "stale": "⚠️ Data is old (the market is probably closed). Do not rely on this signal.", "wlNote": "Prices and 24h change from Binance. “Futures” symbols are Binance perpetual contract prices and may differ from your forex broker.", "closeTag": "last close", "navMk": "Market", "sesTitle": "Forex sessions", "sydney": "Sydney", "tokyo": "Tokyo", "london": "London", "newyork": "New York", "open": "Open", "closed": "Closed", "closesIn": "Closes in ", "opensIn": "Opens in ", "sesNote": "Times are shown in your phone’s time and are approximate. Public holidays are not included.", "weekend": "🌙 The forex market is closed for the weekend.", "overlap": "🔥 London / New York overlap", "newsTitle": "Important economic news", "newsNote": "High-importance events only. This calendar comes from TradingView, not Forex Factory. Check the time zone shown inside the calendar.", "ffBtn": "Open Forex Factory ↗", "hm": "{h}h {m}m", "tileSes": "Sessions", "tileNews": "Economic news", "back": "Back", "tileNewsSub": "Important events", "tileClosed": "Market closed", "newsShort": "High-importance events · Source: TradingView", "m1": "1 minute", "m30": "30 minutes", "h1": "1 hour", "h4": "4 hours", "w1": "Weekly", "noTrend": "⚠️ Not enough history for EMA200, so no signal is given on this timeframe.", "d1": "Daily", "vFr": "Fractal", "vStack": "EMA order (20/50/100/200)", "vPrice": "Price vs the 4 EMAs", "frUp": "Last fractal high", "frDn": "Last fractal low", "score7": "Buy checks: {b}/7 | Sell checks: {s}/7 (required: {n})", "needLabel": "Signal strictness", "need5": "5 of 7 (more signals)", "need6": "6 of 7 (balanced)", "need7": "7 of 7 (strict)", "navJr": "Journal", "jTitle": "Signal journal", "jNote": "Only signals for the symbol you are viewing are recorded, while the app is open. Results are hypothetical (not real trades): entry at the entry point, exit at TP1 or stop loss, 0.2% fees. When the order of hits is unclear, the cautious result is used. Saved only on this phone.", "jEmpty": "No signals recorded yet.", "jWait": "⏳ Waiting for entry", "jOpen": "🔵 Open", "jTp": "✅ Reached TP1", "jSl": "❌ Stop loss", "jMissed": "⚪ Entry not reached", "jUnknown": "❔ Result unknown", "jCount": "Finished", "jRate": "Win rate", "jSum": "Hypothetical total", "jMyNote": "My note (reason, feeling, lesson)…", "jDel": "Delete", "jConfirm": "Tap again to delete", "jBuy": "Buy", "jSell": "Sell", "vLive": "Live record", "vHist": "Past history", "hNote": "Hypothetical test of the same rule on past candles of the symbol open in the Signal tab. Entry: next candle open; exit: TP1 or stop loss; 0.2% fees. The entry method differs from the live record. Slippage and funding costs are not included. Past results do not guarantee future results.", "hEmpty": "Run an analysis in the Signal tab first. This stays empty if there were no past trades.", "hWins": "Wins", "hLosses": "Losses", "hAvg": "Average per trade", "hDd": "Largest drop from peak", "hCurve": "Cumulative result (sum of %)", "hFrom": "Data from ", "hTrades": "Latest trades"}, "ar": {"title": "مساعد الإشارات", "btc": "بيتكوين BTC", "eth": "إيثيريوم ETH", "sol": "سولانا SOL", "paxg": "الذهب (PAXG ≈ أونصة)", "m5": "5 دقائق", "m15": "15 دقيقة", "go": "حلّل", "aiBtn": "تحليل فني بالذكاء الاصطناعي", "aiHint": "أجرِ تحليلاً في تبويب «الإشارة» أولاً ثم اضغط هذا الزر.", "loading": "جارٍ التحميل…", "pxBtn": "تحديث الأسعار", "source": "المصدر: tgju.org (وصول غير رسمي) و Binance. يظهر وقت كل سعر بجانبه.", "keyLabel": "مفتاح Gemini المجاني (من Google AI Studio)", "keyNote": "يُحفظ المفتاح على هذا الجهاز فقط ويُرسل مباشرة إلى Google للتحليل.", "save": "حفظ", "saved": "تم الحفظ ✓", "notSaved": "لم يُحفظ", "lang": "اللغة", "theme": "المظهر", "gray": "رمادي", "black": "أسود", "white": "أبيض", "disc": "⚠️ الإشارات حسابات آلية للمؤشرات، لا تضمن الربح وليست نصيحة مالية.", "navSig": "الإشارة", "navAi": "تحليل AI", "navPx": "الأسعار", "navSet": "الإعدادات", "buy": "🟢 إشارة شراء", "sell": "🔴 إشارة بيع / خروج", "wait": "🟡 انتظر", "fetching": "جارٍ جلب البيانات…", "noData": "البيانات غير كافية", "lastCandle": "آخر شمعة مغلقة: ", "fetchErr": "خطأ في جلب البيانات: ", "score": "النتيجة {0} من 5 (تتطلب الإشارة ±4 على الأقل)", "price": "السعر", "zone": "منطقة الدخول", "noSignal": "لا توجد إشارة حالياً", "entry": "نقطة الدخول", "stop": "وقف الخسارة", "tp1": "الخروج الأول (TP1)", "tp2": "الخروج الثاني (TP2)", "hist": "مدرج MACD", "mom": "الزخم (10)", "volr": "الحجم مقارنة بمتوسط 20", "vote": "تصويت ", "vMom": "الزخم", "vVol": "الحجم", "vEma": "اتجاه EMA", "bull": "صاعد", "bear": "هابط", "neutral": "محايد", "btTitle": "اختبار على الفترة الأخيرة (عمولة 0.1%)", "trades": "عدد الصفقات", "winRate": "نسبة الربح", "total": "مجموع الربح/الخسارة", "btNote": "الدخول: افتتاح الشمعة التالية؛ الخروج: TP1 أو وقف الخسارة", "needKey": "أدخل مفتاح Gemini في الإعدادات أولاً.", "needSig": "أجرِ تحليلاً في تبويب الإشارة أولاً.", "analyzing": "جارٍ التحليل…", "empty": "استجابة فارغة", "aiFail": "فشل التحليل ({0}). تحقق من المفتاح أو الإنترنت أو الحصة المجانية.", "today": "اليوم ", "lastClose": "آخر إغلاق ", "usd": "الدولار (السوق الحرة)", "usdt": "تيثر", "g18": "ذهب عيار 18 (غرام)", "coin": "مسكوكة إمامي", "ons": "أونصة الذهب العالمية", "toman": " تومان", "na": "غير متوفر", "paxgT": "PAXG (رمز الذهب)", "fgTitle": "مزاج سوق العملات الرقمية", "f0": "خوف شديد 😰", "f1": "خوف وتوتر 😟", "f2": "محايد 😐", "f3": "تفاؤل 🙂", "f4": "طمع شديد 🤑", "fgNote": "مؤشر الخوف والطمع اليومي لسوق العملات الرقمية كله، وليس للعملة المختارة أو الذهب. اللون الأخضر ليس إشارة شراء. المصدر: alternative.me", "fgNA": "المؤشر غير متوفر حالياً", "updated": "تاريخ البيانات: ", "navWl": "المتابعة", "wlTitle": "قائمة المتابعة", "wlHint": "اضغط على الرمز لرؤية إشارته.", "add": "إضافة", "ph": "الرمز، مثل PEPE", "quick": "إضافة سريعة", "checking": "جارٍ التحقق…", "added": "تمت الإضافة ✓", "exists": "موجود في القائمة مسبقاً", "notFound": "الرمز غير موجود في Binance", "netErr": "تعذر التحقق من الرمز. تحقق من الإنترنت أو الوصول إلى Binance.", "badSym": "استخدم الحروف الإنجليزية والأرقام فقط", "remove": "حذف", "emptyWl": "قائمة المتابعة فارغة. أضف رمزاً.", "silver": "الفضة", "wti": "نفط WTI", "brent": "نفط برنت", "gas": "الغاز الطبيعي", "eur": "اليورو (EUR/USDT)", "fut": "عقود آجلة", "stale": "⚠️ البيانات قديمة (السوق مغلق غالباً). لا تعتمد على هذه الإشارة.", "wlNote": "الأسعار وتغير 24 ساعة من Binance. رموز «العقود الآجلة» هي أسعار العقود الدائمة في Binance وقد تختلف عن وسيط الفوركس.", "closeTag": "إغلاق", "navMk": "السوق", "sesTitle": "جلسات الفوركس", "sydney": "سيدني", "tokyo": "طوكيو", "london": "لندن", "newyork": "نيويورك", "open": "مفتوحة", "closed": "مغلقة", "closesIn": "تغلق بعد: ", "opensIn": "تفتح بعد: ", "sesNote": "الأوقات معروضة بتوقيت هاتفك وهي تقريبية. العطل الرسمية غير محسوبة.", "weekend": "🌙 سوق الفوركس مغلق لعطلة نهاية الأسبوع.", "overlap": "🔥 تداخل لندن ونيويورك", "newsTitle": "الأخبار الاقتصادية المهمة", "newsNote": "الأحداث عالية الأهمية فقط. مصدر التقويم TradingView وليس Forex Factory. تحقق من المنطقة الزمنية داخل التقويم.", "ffBtn": "فتح Forex Factory ↗", "hm": "{h} ساعة و{m} دقيقة", "tileSes": "الجلسات", "tileNews": "الأخبار الاقتصادية", "back": "رجوع", "tileNewsSub": "الأحداث المهمة", "tileClosed": "السوق مغلق", "newsShort": "الأحداث عالية الأهمية · المصدر: TradingView", "m1": "دقيقة واحدة", "m30": "30 دقيقة", "h1": "ساعة", "h4": "4 ساعات", "w1": "أسبوعي", "noTrend": "⚠️ البيانات غير كافية لـ EMA200، لذا لا تُعطى إشارة على هذا الإطار.", "d1": "يومي", "vFr": "فراكتال", "vStack": "ترتيب EMA (20/50/100/200)", "vPrice": "السعر مقارنة بمتوسطات EMA الأربعة", "frUp": "آخر قمة فراكتال", "frDn": "آخر قاع فراكتال", "score7": "تأكيدات الشراء: {b}/7 | تأكيدات البيع: {s}/7 (المطلوب: {n})", "needLabel": "صرامة الإشارة", "need5": "5 من 7 (إشارات أكثر)", "need6": "6 من 7 (متوازن)", "need7": "7 من 7 (صارم)", "navJr": "السجل", "jTitle": "سجل الإشارات", "jNote": "تُسجَّل فقط إشارات الرمز الذي تعرضه أثناء فتح التطبيق. النتائج افتراضية (ليست صفقات حقيقية): الدخول عند نقطة الدخول والخروج عند TP1 أو وقف الخسارة مع عمولة 0.2%. عند عدم وضوح الترتيب تُعتمد النتيجة الأكثر حذراً. تُحفظ على هذا الهاتف فقط.", "jEmpty": "لا توجد إشارات مسجلة بعد.", "jWait": "⏳ بانتظار الدخول", "jOpen": "🔵 مفتوحة", "jTp": "✅ وصلت إلى TP1", "jSl": "❌ وقف الخسارة", "jMissed": "⚪ لم يصل إلى الدخول", "jUnknown": "❔ النتيجة غير معروفة", "jCount": "المنتهية", "jRate": "نسبة الربح", "jSum": "المجموع الافتراضي", "jMyNote": "ملاحظتي (السبب، الشعور، الدرس)…", "jDel": "حذف", "jConfirm": "اضغط مرة أخرى للحذف", "jBuy": "شراء", "jSell": "بيع", "vLive": "التسجيل المباشر", "vHist": "السجل التاريخي", "hNote": "اختبار افتراضي للقاعدة نفسها على الشموع السابقة للرمز المفتوح في تبويب الإشارة. الدخول: افتتاح الشمعة التالية؛ الخروج: TP1 أو وقف الخسارة؛ العمولة 0.2%. طريقة الدخول تختلف عن التسجيل المباشر. لا يشمل الانزلاق السعري ولا رسوم التمويل. النتائج السابقة لا تضمن المستقبل.", "hEmpty": "أجرِ تحليلاً في تبويب الإشارة أولاً. تبقى فارغة إذا لم توجد صفقات سابقة.", "hWins": "الرابحة", "hLosses": "الخاسرة", "hAvg": "متوسط الصفقة", "hDd": "أكبر تراجع من القمة", "hCurve": "النتيجة التراكمية (مجموع النسب)", "hFrom": "البيانات من ", "hTrades": "آخر الصفقات"}};
 let lang=store.get('lang');if(!I18N[lang])lang='fa';
 let theme=store.get('theme');if(!['gray','black','white'].includes(theme))theme='gray';
 const t=(k,v)=>I18N[lang][k].replace('{0}',()=>v);
@@ -220,21 +306,24 @@ async function klines(s,tf){const j=await getJSON(`${api(s)}/klines?symbol=${pur
 
 async function analyze(silent){if(!$('sym').value)return;const s=$('sym').value,tf=$('tf').value,my=++reqNo;
   if(!silent){$('status').textContent=t('fetching');$('result').hidden=true;last=null}
-  try{const k=await klines(s,tf);if(my!==reqNo)return;if(k.length<250)throw new Error(t('noData'));
+  try{const k=await klines(s,tf);if(my!==reqNo)return;if(k.length<60)throw new Error(t('noData'));
     const d=compute(k),i=k.length-1,e=evaluate(k,d,i),price=k[i].c,L=e.side==='wait'?null:levels(e.side,price,d.atr[i]);
     if(last&&last.s===s&&last.tf===tf&&last.e.side!==e.side&&e.side!=='wait'&&tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
-    last={s,tf,k,d,e,price,L,bt:backtest(k,d)};render();
+    last={s,tf,k,d,e,price,L,bt:backtest(k,d)};render();jTrack(last);
     showStatus();
   }catch(err){if(my===reqNo){$('result').hidden=true;last=null;$('status').textContent=t('fetchErr')+err.message}}}
 
-function showStatus(){const c=last.k[last.k.length-1].close;$('status').textContent=t('lastCandle')+new Date(c).toLocaleString(locale())+(Date.now()-c>36e5?' '+t('stale'):'')}
-const voteName=n=>({'مومنتوم':t('vMom'),'حجم':t('vVol'),'روند EMA':t('vEma')})[n]||n;
+const TFMS={'1m':6e4,'5m':3e5,'15m':9e5,'30m':18e5,'1h':36e5,'4h':144e5,'1d':864e5,'1w':6048e5};
+function showStatus(){const c=last.k[last.k.length-1].close;$('status').textContent=t('lastCandle')+new Date(c).toLocaleString(locale())+(Date.now()-c>Math.max(36e5,2*TFMS[last.tf])?' '+t('stale'):'')}
+const voteName=n=>({'مومنتوم':t('vMom'),'حجم':t('vVol'),'فراکتال':t('vFr'),'چینش EMA':t('vStack'),'قیمت و EMA':t('vPrice')})[n]||n;
 function render(){const{k,d,e,price,L,bt}=last,i=k.length-1;$('result').hidden=false;
   $('badge').textContent=t(e.side);$('badge').className='badge '+({buy:'up',sell:'dn',wait:'wait'})[e.side];
-  $('why').textContent=t('score',e.score);
+  const nb=e.parts.filter(p=>p.val>0).length,ns=e.parts.filter(p=>p.val<0).length;
+  $('why').textContent=t('score7').replace('{b}',nb).replace('{s}',ns).replace('{n}',NEED)+(d.e200[i]==null?' '+t('noTrend'):'');
   if(L)rows($('plan'),[[t('price'),fmt(price)],[t('zone'),fmt(L.zone[0])+' – '+fmt(L.zone[1])],[t('entry'),fmt(L.entry)],[t('stop'),fmt(L.stop),'dn'],[t('tp1'),fmt(L.tp1),'up'],[t('tp2'),fmt(L.tp2),'up']]);
   else rows($('plan'),[[t('price'),fmt(price)],[t('zone'),t('noSignal')]]);
-  rows($('ind'),[['RSI (14)',e.r.toFixed(1)],[t('hist'),fmt(e.h)],[t('mom'),e.mo.toFixed(2)+'%'],[t('volr'),e.vr.toFixed(2)+'x'],['ATR (14)',fmt(d.atr[i])],
+  rows($('ind'),[['RSI (14)',e.r.toFixed(1)],[t('hist'),fmt(e.h)],[t('mom'),e.mo.toFixed(2)+'%'],[t('volr'),e.vr.toFixed(2)+'x'],['ATR (14)',fmt(d.atr[i])],[t('frUp'),d.fr.up[i]==null?'—':fmt(d.fr.up[i])],[t('frDn'),d.fr.dn[i]==null?'—':fmt(d.fr.dn[i])],
+    ...[20,50,100,200].map(n=>['EMA '+n,d['e'+n][i]==null?'—':fmt(d['e'+n][i])]),
     ...e.parts.map(p=>[t('vote')+voteName(p.name),t(p.val>0?'bull':p.val<0?'bear':'neutral'),p.val>0?'up':p.val<0?'dn':''])]);
   rows($('bt'),[[t('btTitle'),''],[t('trades'),String(bt.n)],[t('winRate'),bt.n?(bt.w/bt.n*100).toFixed(0)+'%':'—'],[t('total'),bt.total.toFixed(2)+'%',bt.total>=0?'up':'dn'],[t('btNote'),'']]);
   draw()}
@@ -242,15 +331,17 @@ function render(){const{k,d,e,price,L,bt}=last,i=k.length-1;$('result').hidden=f
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function draw(){const cv=$('chart'),g=cv.getContext('2d'),W=cv.width,H=cv.height,c=last.d.c.slice(-100),L=last.L;
   const lv=L?[[L.entry,css('--ac')],[L.stop,css('--dn')],[L.tp1,css('--up')],[L.tp2,css('--up')]]:[];
-  const all=c.concat(lv.map(x=>x[0])),mn=Math.min(...all),mx=Math.max(...all),y=v=>H-12-(v-mn)/(mx-mn||1)*(H-24);
+  const emas=[[20,'#f5a524'],[50,'#2fbf71'],[100,'#c06cf0'],[200,'#ff5c5c']].map(([n,col])=>[last.d['e'+n].slice(-100),col]);
+  const all=c.concat(lv.map(x=>x[0]),...emas.map(x=>x[0].filter(v=>v!=null))),mn=Math.min(...all),mx=Math.max(...all),y=v=>H-12-(v-mn)/(mx-mn||1)*(H-24);
   g.clearRect(0,0,W,H);g.lineWidth=3;g.strokeStyle=css('--chart');g.beginPath();c.forEach((v,i)=>g[i?'lineTo':'moveTo'](i/(c.length-1)*W,y(v)));g.stroke();
+  g.lineWidth=2;for(const[a,col]of emas){g.strokeStyle=col;g.beginPath();let on=false;a.forEach((v,i)=>{if(v==null)return;g[on?'lineTo':'moveTo'](i/(a.length-1)*W,y(v));on=true});g.stroke()}
   g.lineWidth=2;g.setLineDash([8,6]);for(const[v,col]of lv){g.strokeStyle=col;g.beginPath();g.moveTo(0,y(v));g.lineTo(W,y(v));g.stroke()}g.setLineDash([])}
 
 async function askAI(){const key=store.get('gk')||$('key').value.trim(),out=$('aiOut');
   if(!key){out.textContent=t('needKey');return}
   if(!last){out.textContent=t('needSig');return}
   const{s,tf,k,d,e,price,L}=last,i=k.length-1,recent=k.slice(-96);
-  const data={symbol:pure(s),market:isFut(s)?'Binance perpetual futures':'Binance spot',lastCandleTime:new Date(k[i].close).toISOString(),timeframe:tf,price,signal:e.side,score:e.score,rsi:e.r,macdHist:e.h,momentumPct:e.mo,volumeRatio:e.vr,atr:d.atr[i],ema50:d.e50[i],ema200:d.e200[i],high96:Math.max(...recent.map(x=>x.h)),low96:Math.min(...recent.map(x=>x.l)),levels:L,last30Closes:d.c.slice(-30)};
+  const data={symbol:pure(s),market:isFut(s)?'Binance perpetual futures':'Binance spot',lastCandleTime:new Date(k[i].close).toISOString(),timeframe:tf,price,signal:e.side,score:e.score,rsi:e.r,macdHist:e.h,momentumPct:e.mo,volumeRatio:e.vr,atr:d.atr[i],ema20:d.e20[i],ema50:d.e50[i],ema100:d.e100[i],ema200:d.e200[i],fractalHigh:d.fr.up[i],fractalLow:d.fr.dn[i],votes:e.parts,high96:Math.max(...recent.map(x=>x.h)),low96:Math.min(...recent.map(x=>x.l)),levels:L,requiredVotes:NEED,last30Closes:d.c.slice(-30)};
   const prompt='تو تحلیلگر تکنیکال هستی. فقط بر اساس داده زیر، '+({fa:'به زبان فارسی',en:'به زبان انگلیسی (Answer in English)',ar:'به زبان عربی (أجب بالعربية)'})[lang]+' و کوتاه و بدون مارک‌داون تحلیل کن: روند، RSI، مکدی، مومنتوم، حجم، حمایت و مقاومت، سناریوی صعودی و نزولی، شرط باطل شدن سیگنال و ریسک‌ها. عدد از خودت نساز و قطعیت ادعا نکن.\n'+JSON.stringify(data);
   out.removeAttribute('data-i');out.dir='auto';out.textContent=t('analyzing');$('aiBtn').disabled=true;let error='';
   for(const model of['gemini-3.8-flash','gemini-3.5-flash-lite']){
@@ -293,8 +384,8 @@ $('ticker').onclick=()=>{showTab('px');loadPrices();scrollTo(0,0)};
 setInterval(()=>{if(!document.hidden)refreshPrices()},120000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-pxAt>120000)refreshPrices()});
 
-function showTab(n){document.querySelectorAll('nav button,.tab').forEach(x=>x.classList.remove('on'));document.querySelector(`nav [data-t=${n}]`).classList.add('on');$('t-'+n).classList.add('on')}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{showTab(b.dataset.t);if(b.dataset.t==='px')loadPrices();if(b.dataset.t==='wl')renderList();if(b.dataset.t==='mk')showMarket()});
+function showTab(n){document.querySelectorAll('nav button,.tab').forEach(x=>x.classList.remove('on'));document.querySelector(`nav [data-t=${n==='ses'?'sig':n}]`).classList.add('on');$('t-'+n).classList.add('on')}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{showTab(b.dataset.t);if(b.dataset.t==='sig')loadNews();if(b.dataset.t==='px')loadPrices();if(b.dataset.t==='wl')renderList();if(b.dataset.t==='jr'){openJournal();renderHist()}});
 $('go').onclick=()=>analyze(false);$('sym').onchange=$('tf').onchange=()=>analyze(false);
 $('aiBtn').onclick=askAI;$('pxBtn').onclick=loadPrices;
 $('key').value=store.get('gk');$('save').onclick=()=>{$('save').textContent=t(store.set('gk',$('key').value.trim())?'saved':'notSaved')};
@@ -325,13 +416,33 @@ function renderSessions(){const now=Date.now(),box=$('sesList');box.textContent=
   const open={};
   for(const x of SES){const on=sesOpen(x,now),c=nextChange(x,now);open[x[0]]=on;
     const el=document.createElement('div');el.className='ses'+(on?' on':'');
-    const a=document.createElement('div'),n=document.createElement('b'),st=document.createElement('b');n.textContent=t(x[0]);st.className='st';st.textContent=(on?'🟢 ':'⚪ ')+t(on?'open':'closed');a.append(n,st);el.append(a);
+    const a=document.createElement('div'),n=document.createElement('b'),st=document.createElement('b');n.textContent=t(x[0]);st.className='st';st.textContent=(on?'🟢 ':'⚪ ')+t(on?'open':'closed');a.append(n,st);const dg=document.createElement('div');dg.className='digi';const ck=makeClock(x[1]);if(on)ck.classList.add('open');el.append(a,ck,dg);
     if(c){const mins=Math.max(1,Math.ceil((c-now)/6e4)),w=document.createElement('div');w.className='mu';
       const l=document.createElement('span');l.textContent=t(on?'closesIn':'opensIn')+t('hm').replace('{h}',Math.floor(mins/60)).replace('{m}',mins%60);
       const r=document.createElement('span');r.textContent=hm(c);w.append(l,r);el.append(w)}
     box.append(el)}
+  tickClocks();
   $('sesInfo').textContent=!marketOpen(now)?t('weekend'):open.london&&open.newyork?t('overlap'):''}
-setInterval(()=>{if(!document.hidden&&$('t-mk').classList.contains('on'))renderSessions()},30000);
+function sesSummary(){const now=Date.now(),on=SES.filter(x=>sesOpen(x,now)).map(x=>t(x[0]));
+  $('tileSesSub').textContent=!marketOpen(now)?'🌙 '+t('tileClosed'):on.length?'🟢 '+on.join(lang==='en'?', ':'، '):'⚪ '+t('closed')}
+setInterval(()=>{if(document.hidden)return;sesSummary();if($('t-ses').classList.contains('on'))renderSessions()},30000);
+
+// ---------- analog clocks ----------
+const SVGNS='http://www.w3.org/2000/svg';
+function makeClock(tz){const el=(n,a)=>{const e=document.createElementNS(SVGNS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
+  const svg=el('svg',{viewBox:'0 0 100 100',class:'clock','aria-hidden':'true'});svg.dataset.tz=tz||'';
+  svg.append(el('circle',{cx:50,cy:50,r:46,class:'face'}));
+  for(let i=0;i<12;i++)svg.append(el('line',{x1:50,y1:8,x2:50,y2:i%3?11:13,class:'tk'+(i%3?'':' big'),transform:`rotate(${i*30} 50 50)`}));
+  for(const[n,x,y]of[[12,50,20],[3,80,50],[6,50,80],[9,20,50]]){const tx=el('text',{x,y});tx.textContent=n;svg.append(tx)}
+  for(const[c,len]of[['hh',22],['mm',31],['ss',35]])svg.append(el('line',{x1:50,y1:50,x2:50,y2:50-len,class:c}));
+  svg.append(el('circle',{cx:50,cy:50,r:3.5,class:'pin'}));return svg}
+function clockTime(tz,now){if(!tz){const d=new Date(now);return{h:d.getHours(),m:d.getMinutes()}}const z=zoned(now,tz);return{h:Math.floor(z.min/60),m:z.min%60}}
+function tickClocks(){const now=Date.now(),sec=Math.floor(now/1000)%60;
+  document.querySelectorAll('.clock').forEach(c=>{const{h,m}=clockTime(c.dataset.tz,now),set=(q,a)=>c.querySelector('line.'+q).setAttribute('transform',`rotate(${a} 50 50)`);
+    set('hh',(h%12)*30+m/2);set('mm',m*6+sec/10);set('ss',sec*6);
+    const d=c.parentElement.querySelector('.digi');if(d)d.textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')})}
+$('homeClock').append(makeClock(''));tickClocks();
+setInterval(()=>{if(!document.hidden)tickClocks()},1000);
 
 // ---------- economic calendar (TradingView widget, loaded only when the tab is opened) ----------
 let newsKey='';
@@ -340,9 +451,10 @@ function loadNews(){const key=lang+theme;if(key===newsKey)return;newsKey=key;con
   const inner=document.createElement('div');inner.className='tradingview-widget-container__widget';
   const sc=document.createElement('script');sc.src='https://s3.tradingview.com/external-embedding/embed-widget-events.js';sc.async=true;
   sc.onerror=()=>{newsKey='';box.textContent=t('na')};
-  sc.text=JSON.stringify({colorTheme:theme==='white'?'light':'dark',isTransparent:false,width:'100%',height:430,locale:lang==='ar'?'ar_AE':'en',importanceFilter:'1',countryFilter:'us,eu,gb,jp,au,nz,ca,ch,cn'});
+  sc.text=JSON.stringify({colorTheme:theme==='white'?'light':'dark',isTransparent:false,width:'100%',height:170,locale:lang==='ar'?'ar_AE':'en',importanceFilter:'1',countryFilter:'us,eu,gb,jp,au,nz,ca,ch,cn'});
   w.append(inner,sc);box.append(w)}
-function showMarket(){renderSessions();loadNews()}
+function openPage(n){showTab(n);scrollTo(0,0);if(n==='ses')renderSessions();if(n==='sig')loadNews()}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openPage(b.dataset.go));
 $('ffBtn').onclick=()=>{const u='https://www.forexfactory.com/calendar';if(tg&&tg.initData&&tg.openLink)tg.openLink(u);else window.open(u,'_blank','noopener')};
 
 // ---------- watchlist ----------
@@ -392,10 +504,74 @@ async function addSym(raw){if(adding)return;const msg=$('addMsg');let q=String(r
   if(first)analyze(false)}
 $('addForm').onsubmit=e=>{e.preventDefault();addSym($('addSym').value)};
 
+// ---------- signal strictness ----------
+NEED=[5,6,7].includes(+store.get('need'))?+store.get('need'):6;$('need').value=String(NEED);
+$('need').onchange=()=>{NEED=+$('need').value;store.set('need',String(NEED));last=null;analyze(false)};
+
+// ---------- journal ----------
+let journal=[];
+try{const x=JSON.parse(store.get('jr'));if(Array.isArray(x))journal=x.filter(e=>e&&valid(e.s)&&TFMS[e.tf]&&['buy','sell'].includes(e.side)&&[e.t,e.entry,e.stop,e.tp].every(Number.isFinite))}catch(e){}
+const jSave=()=>store.set('jr',JSON.stringify(journal));
+const pnlOf=e=>e.status==='tp'||e.status==='sl'?(e.side==='buy'?1:-1)*((e.status==='tp'?e.tp:e.stop)-e.entry)/e.entry*100-.2:null;
+const pending=e=>e.status==='wait'||e.status==='open';
+function jUpdate(sym,tf,k){let changed=false;
+  for(const e of journal)if(e.s===sym&&e.tf===tf&&pending(e)){const r=resolve(e,k,TFMS[tf]);if(r.status!==e.status){e.status=r.status;changed=true}}
+  return changed}
+// called after every analysis: update old entries, then record a new signal once
+function jTrack({s:sym,tf,k,d,e,L}){let changed=jUpdate(sym,tf,k);const i=k.length-1,now=k[i].close;
+  const fresh=Date.now()-now<=Math.max(36e5,2*TFMS[tf]);
+  if(L&&fresh){const prev=journal.find(x=>x.s===sym&&x.tf===tf);
+    let same=false;
+    if(prev&&prev.side===e.side){same=true;for(let j=i;j>0&&k[j].close>prev.t;j--)if(evaluate(k,d,j).side!==e.side){same=false;break}}
+    if(!(prev&&(pending(prev)||prev.t===now||same))){
+      journal.unshift({s:sym,tf,side:e.side,t:now,entry:L.entry,stop:L.stop,tp:L.tp1,need:NEED,votes:e.parts.filter(p=>p.val===(e.side==='buy'?1:-1)).length,status:'wait',note:''});
+      journal=journal.slice(0,200);changed=true}}
+  if(changed){jSave();if($('t-jr').classList.contains('on')&&!$('jList').contains(document.activeElement))renderJournal()}}
+function renderJournal(){const done=journal.filter(e=>pnlOf(e)!=null),wins=done.filter(e=>e.status==='tp').length,sum=done.reduce((a,e)=>a+pnlOf(e),0);
+  rows($('jStats'),[[t('jCount'),String(done.length)],[t('jRate'),done.length?(wins/done.length*100).toFixed(0)+'%':'—'],[t('jSum'),sum.toFixed(2)+'%',sum>0?'up':sum<0?'dn':'']]);
+  const box=$('jList');box.textContent='';
+  if(!journal.length){const c=document.createElement('div');c.className='card mu';c.textContent=t('jEmpty');box.append(c);return}
+  const STAT={wait:'jWait',open:'jOpen',tp:'jTp',sl:'jSl',missed:'jMissed',unknown:'jUnknown'};
+  for(const e of journal){const c=document.createElement('div');c.className='card j';
+    const h=document.createElement('div');h.className='jh';const a=document.createElement('span');a.textContent=label(e.s)+' · '+e.tf;
+    const b=document.createElement('span');b.className=e.side==='buy'?'up':'dn';b.textContent=t(e.side==='buy'?'jBuy':'jSell')+' ('+e.votes+'/7)';h.append(a,b);
+    const when=document.createElement('div');when.className='mu';when.textContent=new Date(e.t).toLocaleString(locale());
+    const info=document.createElement('div');const p=pnlOf(e);
+    rows(info,[[t('entry'),fmt(e.entry)],[t('stop'),fmt(e.stop),'dn'],[t('tp1'),fmt(e.tp),'up'],[t(STAT[e.status]||'jUnknown'),p==null?'':(p>0?'+':'')+p.toFixed(2)+'%',p==null?'':p>0?'up':'dn']]);
+    const note=document.createElement('textarea');note.rows=2;note.maxLength=500;note.dir='auto';note.placeholder=t('jMyNote');note.value=e.note||'';note.oninput=()=>{e.note=note.value;jSave()};
+    const del=document.createElement('button');del.type='button';del.className='del';del.textContent=t('jDel');
+    del.onclick=()=>{if(del.dataset.sure){journal=journal.filter(x=>x!==e);jSave();renderJournal()}else{del.dataset.sure=1;del.textContent=t('jConfirm')}};
+    c.append(h,when,info,note,del);box.append(c)}}
+// result summary of a list of percentages, oldest first
+function summary(list){let sum=0,peak=0,dd=0,w=0;const curve=[0];
+  for(const p of list){sum+=p;curve.push(sum);if(p>0)w++;peak=Math.max(peak,sum);dd=Math.max(dd,peak-sum)}
+  return{n:list.length,w,l:list.length-w,sum,avg:list.length?sum/list.length:0,dd,curve}}
+const pct=x=>(x>0?'+':'')+x.toFixed(2)+'%';
+function renderHist(){const box=$('hList');box.textContent='';$('hStats').textContent='';const cv=$('curve'),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);
+  const trades=last?last.bt.trades:[];
+  $('hTitle').textContent=last?label(last.s)+' · '+last.tf+' · '+NEED+'/7':'';
+  $('hFrom').textContent=last?t('hFrom')+new Date(last.k[Math.min(200,last.k.length-1)].close).toLocaleDateString(locale()):'';
+  if(!trades.length){box.textContent=t('hEmpty');return}
+  const x=summary(trades.map(a=>a.pnl));
+  rows($('hStats'),[[t('trades'),String(x.n)],[t('hWins'),String(x.w),'up'],[t('hLosses'),String(x.l),'dn'],[t('winRate'),(x.w/x.n*100).toFixed(0)+'%'],[t('total'),pct(x.sum),x.sum>0?'up':'dn'],[t('hAvg'),pct(x.avg),x.avg>0?'up':'dn'],[t('hDd'),x.dd.toFixed(2)+'%','dn']]);
+  const mn=Math.min(...x.curve),mx=Math.max(...x.curve),W=cv.width,H=cv.height,y=v=>H-10-(v-mn)/(mx-mn||1)*(H-20);
+  g.lineWidth=1;g.strokeStyle=css('--mu');g.setLineDash([6,6]);g.beginPath();g.moveTo(0,y(0));g.lineTo(W,y(0));g.stroke();g.setLineDash([]);
+  g.lineWidth=3;g.strokeStyle=css(x.sum>0?'--up':'--dn');g.beginPath();x.curve.forEach((v,i)=>g[i?'lineTo':'moveTo'](i/(x.curve.length-1)*W,y(v)));g.stroke();
+  const head=document.createElement('div');head.className='h';head.textContent=t('hTrades');const list=document.createElement('div');
+  rows(list,trades.slice(-30).reverse().map(a=>[t(a.side==='buy'?'jBuy':'jSell')+' · '+new Date(a.t).toLocaleString(locale(),{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}),pct(a.pnl),a.pnl>0?'up':'dn']));
+  box.append(head,list)}
+let jView='live';
+document.querySelectorAll('[data-jv]').forEach(b=>b.onclick=()=>{jView=b.dataset.jv;document.querySelectorAll('[data-jv]').forEach(x=>x.classList.toggle('on',x===b));
+  $('jLive').hidden=jView!=='live';$('jHist').hidden=jView!=='hist';if(jView==='hist')renderHist();else openJournal()});
+// when the journal opens, refresh the results of unfinished entries
+async function openJournal(){renderJournal();const keys=[...new Set(journal.filter(pending).map(e=>e.s+' '+e.tf))];let changed=false;
+  for(const key of keys){const[sym,tf]=key.split(' ');try{if(jUpdate(sym,tf,await klines(sym,tf)))changed=true}catch(e){}}
+  if(changed){jSave();if(!$('jList').contains(document.activeElement))renderJournal()}}
+
 // ---------- language & theme ----------
 function showChoices(){$('langBtn').querySelector('.cur').textContent={fa:'🇮🇷 فارسی',en:'🇬🇧 English',ar:'🇸🇦 العربية'}[lang];
   $('themeBtn').querySelector('.cur').textContent=t(theme)}
-function applyTheme(){showChoices();newsKey='';document.documentElement.dataset.theme=theme;
+function applyTheme(){showChoices();document.documentElement.dataset.theme=theme;
   document.querySelectorAll('#themes button').forEach(b=>b.classList.toggle('on',b.dataset.th===theme));
   const bg=css('--bg'),full=bg.length===4?'#'+[...bg.slice(1)].map(x=>x+x).join(''):bg;
   try{tg.setHeaderColor(full);tg.setBackgroundColor(full)}catch(e){}
@@ -404,7 +580,8 @@ function applyLang(){const h=document.documentElement;h.lang=lang;h.dir=lang==='
   document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));
   document.querySelectorAll('#langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
   showChoices();
-  if($('t-mk').classList.contains('on'))showMarket();
+  if($('t-jr').classList.contains('on')){renderJournal();renderHist()}
+  sesSummary();if($('t-ses').classList.contains('on'))renderSessions();if($('t-sig').classList.contains('on'))loadNews();
   renderTicker();renderMood();fillSelect();renderQuick();$('addMsg').textContent='';if($('t-wl').classList.contains('on'))renderList();
   document.querySelectorAll('[data-ph]').forEach(el=>el.placeholder=t(el.dataset.ph));
   if(last){render();showStatus()}else $('status').textContent=''}
@@ -413,7 +590,7 @@ document.querySelectorAll('#themes button').forEach(b=>b.onclick=()=>{theme=b.da
 function closeSheets(){document.querySelectorAll('.sheet').forEach(x=>x.hidden=true)}
 document.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>{closeSheets();$('sheet-'+b.dataset.sheet).hidden=false});
 document.querySelectorAll('.sheet').forEach(x=>x.onclick=e=>{if(e.target===x)closeSheets()});
-applyLang();applyTheme();loadMood();refreshPrices();
+applyTheme();applyLang();loadMood();refreshPrices();
 setInterval(()=>{if(last&&!document.hidden)analyze(true)},30000);
 analyze(false);
 </script>
