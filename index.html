@@ -6,43 +6,77 @@
 <title>دستیار سیگنال</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#0e1117;--card:#181d27;--tx:#e8ecf3;--mu:#8b95a7;--up:#26c281;--dn:#ef5b5b;--ac:#e8b923}
+:root{--bg:#25282e;--card:#31353d;--tx:#eef0f4;--mu:#a9b0bc;--up:#2fd08c;--dn:#ff7070;--ac:#e8b923;--field:#3c414b;--line:#49505c;--chart:#8ab4ff;--acTx:#e8b923;color-scheme:dark}
+:root[data-theme=black]{--bg:#000;--card:#101216;--tx:#e8ecf3;--mu:#8b95a7;--field:#1b1f27;--line:#2a303b}
+:root[data-theme=white]{--bg:#f2f4f7;--card:#fff;--tx:#161a22;--mu:#5d6675;--up:#08794a;--dn:#c62828;--field:#eef0f4;--line:#d9dee6;--chart:#2563c9;--acTx:#8a6500;color-scheme:light}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.pick button{background:var(--field);color:var(--tx);border:1px solid var(--line);padding:6px;font-size:12px}
+.pick button.on{background:var(--ac);color:#111;border-color:var(--ac)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--tx);font-family:Tahoma,system-ui,sans-serif;font-size:14px;padding:12px 12px 80px;line-height:1.7}
 .card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px}
-.row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #252c3a}
+.row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border:0}.mu{color:var(--mu);font-size:12px}
 .n{direction:ltr;unicode-bidi:isolate;font-weight:bold}
-select,input,button{background:#222938;color:var(--tx);border:1px solid #303a4d;border-radius:10px;padding:10px;font:inherit;width:100%}
+select,input,button{background:var(--field);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;width:100%}
 button{background:var(--ac);color:#111;font-weight:bold;border:0}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .badge{font-size:22px;font-weight:bold;text-align:center;padding:6px}
-.up{color:var(--up)}.dn{color:var(--dn)}.wait{color:var(--ac)}
+.up{color:var(--up)}.dn{color:var(--dn)}.wait{color:var(--acTx)}
 canvas{width:100%;height:180px;display:block}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:10px;background:var(--card)}
-nav button{background:#222938;color:var(--mu)}nav button.on{background:var(--ac);color:#111}
+nav button{background:var(--field);color:var(--mu)}nav button.on{background:var(--ac);color:#111}
 .tab{display:none}.tab.on{display:block}
 #aiOut{white-space:pre-wrap}
+/* look */
+body{background-image:radial-gradient(600px 260px at 50% -60px,color-mix(in srgb,var(--ac) 14%,transparent),transparent);background-repeat:no-repeat}
+.card{border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 6px 18px #0000001f}
+.h{font-weight:bold;text-align:center}
+#mood{text-align:center}
+#mood svg{display:block;width:100%;max-width:260px;margin:8px auto 0}
+#needle{transform-origin:100px 100px;transition:transform 1.2s cubic-bezier(.3,1.4,.5,1)}
+#fgVal{font-size:34px;font-weight:bold;line-height:1.2}
+#fgText{font-weight:bold}
+button,select,input{border-radius:14px}
+#go,#aiBtn,#pxBtn,#save{background:linear-gradient(135deg,#f7d354,#e0a812);box-shadow:0 4px 14px #e8b92340;padding:12px}
+button:active{transform:scale(.97)}
+.pick{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;gap:4px}
+.pick button{border:0;border-radius:12px;background:transparent}
+.badge{font-size:26px;padding:10px}
+#result .card:first-child:has(.badge.up){border-color:var(--up);background:color-mix(in srgb,var(--up) 12%,var(--card))}
+#result .card:first-child:has(.badge.dn){border-color:var(--dn);background:color-mix(in srgb,var(--dn) 12%,var(--card))}
+nav{border-top:1px solid var(--line);padding-bottom:calc(10px + env(safe-area-inset-bottom));z-index:2}
+nav button{padding:9px 2px;font-size:11px;border:0}
+#addForm{display:grid;grid-template-columns:1fr auto;gap:8px}#addForm button{width:auto;padding:10px 18px}
+.w{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.w:last-child{border:0}
+.w .open{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;color:var(--tx);border:0;padding:4px;text-align:start}
+.w .px{direction:ltr;text-align:right;display:block}.w .del{width:36px;height:36px;padding:0;background:var(--field);color:var(--dn);border:0}
+#quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#quick button{width:auto;padding:6px 12px;background:var(--field);color:var(--tx);border:1px solid var(--line);font-size:12px}
+.tab.on{animation:fade .25s}@keyframes fade{from{opacity:0;transform:translateY(6px)}}
 </style>
 </head>
 <body>
 
+<div class="pick" id="langs"><button data-l="fa">فارسی</button><button data-l="en">English</button><button data-l="ar">العربية</button></div>
+<div class="pick" id="themes"><button data-th="gray" data-i="gray"></button><button data-th="black" data-i="black"></button><button data-th="white" data-i="white"></button></div>
+
 <section class="tab on" id="t-sig">
+  <div class="card" id="mood">
+    <div class="h" data-i="fgTitle"></div>
+    <svg viewBox="0 0 200 116" dir="ltr" aria-hidden="true">
+      <g fill="none" stroke-width="16"><path d="M 10.0 97.7 A 90 90 0 0 1 25.9 48.9" stroke="#e5484d"/><path d="M 28.5 45.3 A 90 90 0 0 1 70.0 15.1" stroke="#f5803e"/><path d="M 74.3 13.7 A 90 90 0 0 1 125.7 13.7" stroke="#e8b923"/><path d="M 130.0 15.1 A 90 90 0 0 1 171.5 45.3" stroke="#8cc63f"/><path d="M 174.1 48.9 A 90 90 0 0 1 190.0 97.7" stroke="#1fae6e"/></g>
+      <g id="needle" style="display:none"><path d="M 96.5 100 L 100 24 L 103.5 100 Z" fill="var(--tx)"/></g>
+      <circle cx="100" cy="100" r="8" fill="var(--tx)"/>
+    </svg>
+    <div id="fgVal">—</div><div id="fgText"></div><div class="mu" id="fgDate"></div>
+    <div class="mu" data-i="fgNote"></div>
+  </div>
   <div class="card">
     <div class="g2">
-      <select id="sym">
-        <option value="BTCUSDT">بیت‌کوین BTC</option>
-        <option value="ETHUSDT">اتریوم ETH</option>
-        <option value="SOLUSDT">سولانا SOL</option>
-        <option value="BNBUSDT">BNB</option>
-        <option value="XRPUSDT">XRP</option>
-        <option value="TONUSDT">TON</option>
-        <option value="DOGEUSDT">DOGE</option>
-        <option value="PAXGUSDT">طلا (PAXG ≈ انس)</option>
-      </select>
-      <select id="tf"><option value="5m">۵ دقیقه</option><option value="15m" selected>۱۵ دقیقه</option></select>
+      <select id="sym"></select>
+      <select id="tf"><option value="5m" data-i="m5">۵ دقیقه</option><option value="15m" selected data-i="m15">۱۵ دقیقه</option></select>
     </div>
-    <button id="go">تحلیل کن</button>
+    <button id="go" data-i="go">تحلیل کن</button>
     <div class="mu" id="status"></div>
   </div>
   <div id="result" hidden>
@@ -54,30 +88,40 @@ nav button{background:#222938;color:var(--mu)}nav button.on{background:var(--ac)
   </div>
 </section>
 
+<section class="tab" id="t-wl">
+  <div class="card"><div class="h" data-i="wlTitle"></div><div class="mu" data-i="wlHint"></div><div id="wlList"></div></div>
+  <div class="card">
+    <form id="addForm"><input id="addSym" dir="ltr" autocomplete="off" autocapitalize="characters" maxlength="20" data-ph="ph"><button data-i="add"></button></form>
+    <div class="mu" id="addMsg"></div>
+    <div class="mu" data-i="quick"></div><div id="quick"></div>
+  </div>
+  <div class="card mu" data-i="wlNote"></div>
+</section>
+
 <section class="tab" id="t-ai">
-  <div class="card"><button id="aiBtn">تحلیل تکنیکال با هوش مصنوعی</button></div>
-  <div class="card" id="aiOut">اول در بخش «سیگنال» یک تحلیل بگیر، بعد این دکمه را بزن.</div>
+  <div class="card"><button id="aiBtn" data-i="aiBtn">تحلیل تکنیکال با هوش مصنوعی</button></div>
+  <div class="card" id="aiOut" data-i="aiHint">اول در بخش «سیگنال» یک تحلیل بگیر، بعد این دکمه را بزن.</div>
 </section>
 
 <section class="tab" id="t-px">
-  <div class="card" id="prices">در حال دریافت…</div>
-  <div class="card"><button id="pxBtn">به‌روزرسانی قیمت‌ها</button><div class="mu">منبع: tgju.org (دسترسی غیررسمی) و Binance. زمان هر نرخ کنارش نوشته می‌شود.</div></div>
+  <div class="card" id="prices" data-i="loading">در حال دریافت…</div>
+  <div class="card"><button id="pxBtn" data-i="pxBtn">به‌روزرسانی قیمت‌ها</button><div class="mu" data-i="source">منبع: tgju.org (دسترسی غیررسمی) و Binance. زمان هر نرخ کنارش نوشته می‌شود.</div></div>
 </section>
 
 <section class="tab" id="t-set">
   <div class="card">
-    <p>کلید رایگان Gemini (از Google AI Studio)</p>
+    <p data-i="keyLabel">کلید رایگان Gemini (از Google AI Studio)</p>
     <input id="key" type="password" placeholder="API Key" autocomplete="off" dir="ltr">
-    <p class="mu">کلید فقط روی همین دستگاه ذخیره می‌شود و برای تحلیل مستقیم به گوگل فرستاده می‌شود.</p>
-    <button id="save">ذخیره</button>
+    <p class="mu" data-i="keyNote">کلید فقط روی همین دستگاه ذخیره می‌شود و برای تحلیل مستقیم به گوگل فرستاده می‌شود.</p>
+    <button id="save" data-i="save">ذخیره</button>
   </div>
 </section>
 
-<div class="mu">⚠️ سیگنال‌ها محاسبه‌ی خودکار اندیکاتورها هستند، تضمین سود نیستند و توصیه‌ی مالی محسوب نمی‌شوند.</div>
+<div class="mu" data-i="disc">⚠️ سیگنال‌ها محاسبه‌ی خودکار اندیکاتورها هستند، تضمین سود نیستند و توصیه‌ی مالی محسوب نمی‌شوند.</div>
 
 <nav>
-  <button class="on" data-t="sig">سیگنال</button><button data-t="ai">تحلیل AI</button>
-  <button data-t="px">قیمت‌ها</button><button data-t="set">تنظیمات</button>
+  <button class="on" data-t="sig" data-i="navSig">سیگنال</button><button data-t="wl" data-i="navWl">واچ‌لیست</button><button data-t="ai" data-i="navAi">تحلیل AI</button>
+  <button data-t="px" data-i="navPx">قیمت‌ها</button><button data-t="set" data-i="navSet">تنظیمات</button>
 </nav>
 
 <script id="core">
@@ -130,74 +174,160 @@ function backtest(k,d){let n=0,w=0,total=0,i=200;
 const $=id=>document.getElementById(id);
 const tg=window.Telegram&&window.Telegram.WebApp;if(tg){tg.ready();tg.expand()}
 const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return''}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
-const fmt=x=>x.toLocaleString('en-US',{maximumFractionDigits:x>100?2:x>1?4:6});
-const names={buy:'🟢 سیگنال خرید',sell:'🔴 سیگنال فروش / خروج',wait:'🟡 صبر کن'};
+const fmt=x=>x.toLocaleString('en-US',Math.abs(x)>=1?{maximumFractionDigits:Math.abs(x)>100?2:4}:{maximumSignificantDigits:5});
+const I18N={"fa": {"title": "دستیار سیگنال", "btc": "بیت‌کوین BTC", "eth": "اتریوم ETH", "sol": "سولانا SOL", "paxg": "طلا (PAXG ≈ انس)", "m5": "۵ دقیقه", "m15": "۱۵ دقیقه", "go": "تحلیل کن", "aiBtn": "تحلیل تکنیکال با هوش مصنوعی", "aiHint": "اول در بخش «سیگنال» یک تحلیل بگیر، بعد این دکمه را بزن.", "loading": "در حال دریافت…", "pxBtn": "به‌روزرسانی قیمت‌ها", "source": "منبع: tgju.org (دسترسی غیررسمی) و Binance. زمان هر نرخ کنارش نوشته می‌شود.", "keyLabel": "کلید رایگان Gemini (از Google AI Studio)", "keyNote": "کلید فقط روی همین دستگاه ذخیره می‌شود و برای تحلیل مستقیم به گوگل فرستاده می‌شود.", "save": "ذخیره", "saved": "ذخیره شد ✓", "notSaved": "ذخیره نشد", "lang": "زبان", "theme": "تم", "gray": "خاکستری", "black": "مشکی", "white": "سفید", "disc": "⚠️ سیگنال‌ها محاسبه‌ی خودکار اندیکاتورها هستند، تضمین سود نیستند و توصیه‌ی مالی محسوب نمی‌شوند.", "navSig": "سیگنال", "navAi": "تحلیل AI", "navPx": "قیمت‌ها", "navSet": "تنظیمات", "buy": "🟢 سیگنال خرید", "sell": "🔴 سیگنال فروش / خروج", "wait": "🟡 صبر کن", "fetching": "در حال دریافت داده…", "noData": "داده کافی نیست", "lastCandle": "آخرین کندل بسته‌شده: ", "fetchErr": "خطا در دریافت داده: ", "score": "امتیاز {0} از ۵ (حداقل قدر مطلق ۴ برای سیگنال)", "price": "قیمت", "zone": "منطقه ورود", "noSignal": "فعلاً سیگنالی نیست", "entry": "نقطه ورود", "stop": "حد ضرر", "tp1": "خروج اول (TP1)", "tp2": "خروج دوم (TP2)", "hist": "هیستوگرام MACD", "mom": "مومنتوم (10)", "volr": "حجم نسبت به میانگین ۲۰", "vote": "رأی ", "vMom": "مومنتوم", "vVol": "حجم", "vEma": "روند EMA", "bull": "صعودی", "bear": "نزولی", "neutral": "خنثی", "btTitle": "تست روی گذشته‌ی نزدیک (کارمزد ۰٫۱٪)", "trades": "تعداد معاملات", "winRate": "درصد برد", "total": "جمع سود/زیان", "btNote": "ورود در تست: قیمت باز شدن کندل بعد؛ خروج: TP1 یا حد ضرر", "needKey": "اول کلید Gemini را در تنظیمات وارد کن.", "needSig": "اول در بخش سیگنال تحلیل بگیر.", "analyzing": "در حال تحلیل…", "empty": "پاسخ خالی", "aiFail": "تحلیل انجام نشد ({0}). کلید، اینترنت یا سهمیه رایگان را بررسی کن.", "today": "امروز ", "lastClose": "آخرین پایانی ", "usd": "دلار آزاد", "usdt": "تتر", "g18": "طلای ۱۸ عیار (گرم)", "coin": "سکه امامی", "ons": "انس جهانی طلا", "toman": " تومان", "na": "در دسترس نیست", "paxgT": "PAXG (توکن طلا)", "fgTitle": "حال بازار کریپتو", "f0": "ترس شدید 😰", "f1": "ترس و استرس 😟", "f2": "خنثی 😐", "f3": "خوش‌بینی 🙂", "f4": "طمع شدید 🤑", "fgNote": "شاخص ترس و طمع کل بازار کریپتو (روزانه)، نه فقط ارز انتخابی و نه طلا. سبز بودن به معنی سیگنال خرید نیست. منبع: alternative.me", "fgNA": "شاخص فعلاً در دسترس نیست", "updated": "تاریخ داده: ", "navWl": "واچ‌لیست", "wlTitle": "واچ‌لیست من", "wlHint": "برای دیدن سیگنال، روی اسم هر نماد بزن.", "add": "افزودن", "ph": "نماد، مثلاً PEPE", "quick": "افزودن سریع", "checking": "در حال بررسی…", "added": "اضافه شد ✓", "exists": "از قبل در لیست است", "notFound": "این نماد در Binance پیدا نشد", "netErr": "بررسی نماد انجام نشد. اینترنت یا دسترسی به Binance را چک کن.", "badSym": "فقط حروف انگلیسی و عدد وارد کن", "remove": "حذف", "emptyWl": "واچ‌لیست خالی است. یک نماد اضافه کن.", "silver": "نقره", "wti": "نفت WTI", "brent": "نفت برنت", "gas": "گاز طبیعی", "eur": "یورو (EUR/USDT)", "fut": "فیوچرز", "stale": "⚠️ داده قدیمی است (احتمالاً بازار بسته است). به این سیگنال تکیه نکن.", "wlNote": "قیمت‌ها و تغییر ۲۴ ساعته از Binance. نمادهای «فیوچرز» قیمت قرارداد دائمی Binance هستند و ممکن است با قیمت بروکر فارکس فرق داشته باشند."}, "en": {"title": "Signal Assistant", "btc": "Bitcoin BTC", "eth": "Ethereum ETH", "sol": "Solana SOL", "paxg": "Gold (PAXG ≈ ounce)", "m5": "5 minutes", "m15": "15 minutes", "go": "Analyze", "aiBtn": "AI technical analysis", "aiHint": "First run an analysis in the Signal tab, then tap this button.", "loading": "Loading…", "pxBtn": "Refresh prices", "source": "Source: tgju.org (unofficial access) and Binance. Each rate shows its time.", "keyLabel": "Free Gemini key (from Google AI Studio)", "keyNote": "The key is saved only on this device and sent directly to Google for analysis.", "save": "Save", "saved": "Saved ✓", "notSaved": "Not saved", "lang": "Language", "theme": "Theme", "gray": "Gray", "black": "Black", "white": "White", "disc": "⚠️ Signals are automatic indicator calculations. They do not guarantee profit and are not financial advice.", "navSig": "Signal", "navAi": "AI analysis", "navPx": "Prices", "navSet": "Settings", "buy": "🟢 Buy signal", "sell": "🔴 Sell / exit signal", "wait": "🟡 Wait", "fetching": "Fetching data…", "noData": "Not enough data", "lastCandle": "Last closed candle: ", "fetchErr": "Data error: ", "score": "Score {0} of 5 (a signal needs at least ±4)", "price": "Price", "zone": "Entry zone", "noSignal": "No signal for now", "entry": "Entry point", "stop": "Stop loss", "tp1": "First exit (TP1)", "tp2": "Second exit (TP2)", "hist": "MACD histogram", "mom": "Momentum (10)", "volr": "Volume vs 20 average", "vote": "Vote: ", "vMom": "Momentum", "vVol": "Volume", "vEma": "EMA trend", "bull": "Bullish", "bear": "Bearish", "neutral": "Neutral", "btTitle": "Recent backtest (0.1% fee)", "trades": "Trades", "winRate": "Win rate", "total": "Total profit/loss", "btNote": "Test entry: next candle open; exit: TP1 or stop loss", "needKey": "First enter your Gemini key in Settings.", "needSig": "First run an analysis in the Signal tab.", "analyzing": "Analyzing…", "empty": "Empty response", "aiFail": "Analysis failed ({0}). Check the key, internet or free quota.", "today": "Today ", "lastClose": "Last close ", "usd": "US dollar (free market)", "usdt": "Tether", "g18": "18k gold (gram)", "coin": "Emami coin", "ons": "Global gold ounce", "toman": " Toman", "na": "Unavailable", "paxgT": "PAXG (gold token)", "fgTitle": "Crypto market mood", "f0": "Extreme fear 😰", "f1": "Fear / stress 😟", "f2": "Neutral 😐", "f3": "Optimism 🙂", "f4": "Extreme greed 🤑", "fgNote": "Daily Fear & Greed Index for the whole crypto market, not just the selected coin or gold. Green is not a buy signal. Source: alternative.me", "fgNA": "Index unavailable right now", "updated": "Data date: ", "navWl": "Watchlist", "wlTitle": "My watchlist", "wlHint": "Tap a symbol to see its signal.", "add": "Add", "ph": "Symbol, e.g. PEPE", "quick": "Quick add", "checking": "Checking…", "added": "Added ✓", "exists": "Already in the list", "notFound": "Symbol not found on Binance", "netErr": "Could not check the symbol. Check your internet or Binance access.", "badSym": "Use English letters and numbers only", "remove": "Remove", "emptyWl": "Your watchlist is empty. Add a symbol.", "silver": "Silver", "wti": "WTI oil", "brent": "Brent oil", "gas": "Natural gas", "eur": "Euro (EUR/USDT)", "fut": "Futures", "stale": "⚠️ Data is old (the market is probably closed). Do not rely on this signal.", "wlNote": "Prices and 24h change from Binance. “Futures” symbols are Binance perpetual contract prices and may differ from your forex broker."}, "ar": {"title": "مساعد الإشارات", "btc": "بيتكوين BTC", "eth": "إيثيريوم ETH", "sol": "سولانا SOL", "paxg": "الذهب (PAXG ≈ أونصة)", "m5": "5 دقائق", "m15": "15 دقيقة", "go": "حلّل", "aiBtn": "تحليل فني بالذكاء الاصطناعي", "aiHint": "أجرِ تحليلاً في تبويب «الإشارة» أولاً ثم اضغط هذا الزر.", "loading": "جارٍ التحميل…", "pxBtn": "تحديث الأسعار", "source": "المصدر: tgju.org (وصول غير رسمي) و Binance. يظهر وقت كل سعر بجانبه.", "keyLabel": "مفتاح Gemini المجاني (من Google AI Studio)", "keyNote": "يُحفظ المفتاح على هذا الجهاز فقط ويُرسل مباشرة إلى Google للتحليل.", "save": "حفظ", "saved": "تم الحفظ ✓", "notSaved": "لم يُحفظ", "lang": "اللغة", "theme": "المظهر", "gray": "رمادي", "black": "أسود", "white": "أبيض", "disc": "⚠️ الإشارات حسابات آلية للمؤشرات، لا تضمن الربح وليست نصيحة مالية.", "navSig": "الإشارة", "navAi": "تحليل AI", "navPx": "الأسعار", "navSet": "الإعدادات", "buy": "🟢 إشارة شراء", "sell": "🔴 إشارة بيع / خروج", "wait": "🟡 انتظر", "fetching": "جارٍ جلب البيانات…", "noData": "البيانات غير كافية", "lastCandle": "آخر شمعة مغلقة: ", "fetchErr": "خطأ في جلب البيانات: ", "score": "النتيجة {0} من 5 (تتطلب الإشارة ±4 على الأقل)", "price": "السعر", "zone": "منطقة الدخول", "noSignal": "لا توجد إشارة حالياً", "entry": "نقطة الدخول", "stop": "وقف الخسارة", "tp1": "الخروج الأول (TP1)", "tp2": "الخروج الثاني (TP2)", "hist": "مدرج MACD", "mom": "الزخم (10)", "volr": "الحجم مقارنة بمتوسط 20", "vote": "تصويت ", "vMom": "الزخم", "vVol": "الحجم", "vEma": "اتجاه EMA", "bull": "صاعد", "bear": "هابط", "neutral": "محايد", "btTitle": "اختبار على الفترة الأخيرة (عمولة 0.1%)", "trades": "عدد الصفقات", "winRate": "نسبة الربح", "total": "مجموع الربح/الخسارة", "btNote": "الدخول: افتتاح الشمعة التالية؛ الخروج: TP1 أو وقف الخسارة", "needKey": "أدخل مفتاح Gemini في الإعدادات أولاً.", "needSig": "أجرِ تحليلاً في تبويب الإشارة أولاً.", "analyzing": "جارٍ التحليل…", "empty": "استجابة فارغة", "aiFail": "فشل التحليل ({0}). تحقق من المفتاح أو الإنترنت أو الحصة المجانية.", "today": "اليوم ", "lastClose": "آخر إغلاق ", "usd": "الدولار (السوق الحرة)", "usdt": "تيثر", "g18": "ذهب عيار 18 (غرام)", "coin": "مسكوكة إمامي", "ons": "أونصة الذهب العالمية", "toman": " تومان", "na": "غير متوفر", "paxgT": "PAXG (رمز الذهب)", "fgTitle": "مزاج سوق العملات الرقمية", "f0": "خوف شديد 😰", "f1": "خوف وتوتر 😟", "f2": "محايد 😐", "f3": "تفاؤل 🙂", "f4": "طمع شديد 🤑", "fgNote": "مؤشر الخوف والطمع اليومي لسوق العملات الرقمية كله، وليس للعملة المختارة أو الذهب. اللون الأخضر ليس إشارة شراء. المصدر: alternative.me", "fgNA": "المؤشر غير متوفر حالياً", "updated": "تاريخ البيانات: ", "navWl": "المتابعة", "wlTitle": "قائمة المتابعة", "wlHint": "اضغط على الرمز لرؤية إشارته.", "add": "إضافة", "ph": "الرمز، مثل PEPE", "quick": "إضافة سريعة", "checking": "جارٍ التحقق…", "added": "تمت الإضافة ✓", "exists": "موجود في القائمة مسبقاً", "notFound": "الرمز غير موجود في Binance", "netErr": "تعذر التحقق من الرمز. تحقق من الإنترنت أو الوصول إلى Binance.", "badSym": "استخدم الحروف الإنجليزية والأرقام فقط", "remove": "حذف", "emptyWl": "قائمة المتابعة فارغة. أضف رمزاً.", "silver": "الفضة", "wti": "نفط WTI", "brent": "نفط برنت", "gas": "الغاز الطبيعي", "eur": "اليورو (EUR/USDT)", "fut": "عقود آجلة", "stale": "⚠️ البيانات قديمة (السوق مغلق غالباً). لا تعتمد على هذه الإشارة.", "wlNote": "الأسعار وتغير 24 ساعة من Binance. رموز «العقود الآجلة» هي أسعار العقود الدائمة في Binance وقد تختلف عن وسيط الفوركس."}};
+let lang=store.get('lang');if(!I18N[lang])lang='fa';
+let theme=store.get('theme');if(!['gray','black','white'].includes(theme))theme='gray';
+const t=(k,v)=>I18N[lang][k].replace('{0}',()=>v);
+const locale=()=>({fa:'fa-IR',en:'en-US',ar:'ar'})[lang];
 let last=null,reqNo=0;
 
 function rows(el,list){el.textContent='';for(const[a,b,cls]of list){const r=document.createElement('div');r.className='row';
   const x=document.createElement('span');x.textContent=a;const y=document.createElement('span');y.className='n '+(cls||'');y.textContent=b;r.append(x,y);el.append(r)}}
 async function getJSON(u,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
-  try{const r=await fetch(u,{...opt,signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
-async function klines(s,tf){const j=await getJSON(`https://data-api.binance.vision/api/v3/klines?symbol=${s}&interval=${tf}&limit=1000`);
+  try{const r=await fetch(u,{...opt,signal:c.signal});if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});return await r.json()}finally{clearTimeout(t)}}
+const isFut=id=>id.startsWith('f:'),pure=id=>id.replace('f:','');
+const api=id=>isFut(id)?'https://fapi.binance.com/fapi/v1':'https://data-api.binance.vision/api/v3';
+async function klines(s,tf){const j=await getJSON(`${api(s)}/klines?symbol=${pure(s)}&interval=${tf}&limit=1000`);
   const now=Date.now();return j.filter(x=>x[6]<now).map(x=>({o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5],close:x[6]}))}
 
-async function analyze(silent){const s=$('sym').value,tf=$('tf').value,my=++reqNo;
-  if(!silent){$('status').textContent='در حال دریافت داده…';$('result').hidden=true;last=null}
-  try{const k=await klines(s,tf);if(my!==reqNo)return;if(k.length<250)throw new Error('داده کافی نیست');
+async function analyze(silent){if(!$('sym').value)return;const s=$('sym').value,tf=$('tf').value,my=++reqNo;
+  if(!silent){$('status').textContent=t('fetching');$('result').hidden=true;last=null}
+  try{const k=await klines(s,tf);if(my!==reqNo)return;if(k.length<250)throw new Error(t('noData'));
     const d=compute(k),i=k.length-1,e=evaluate(k,d,i),price=k[i].c,L=e.side==='wait'?null:levels(e.side,price,d.atr[i]);
     if(last&&last.s===s&&last.tf===tf&&last.e.side!==e.side&&e.side!=='wait'&&tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
     last={s,tf,k,d,e,price,L,bt:backtest(k,d)};render();
-    $('status').textContent='آخرین کندل بسته‌شده: '+new Date(k[i].close).toLocaleTimeString('fa-IR');
-  }catch(err){if(my===reqNo){$('result').hidden=true;last=null;$('status').textContent='خطا در دریافت داده: '+err.message}}}
+    showStatus();
+  }catch(err){if(my===reqNo){$('result').hidden=true;last=null;$('status').textContent=t('fetchErr')+err.message}}}
 
+function showStatus(){const c=last.k[last.k.length-1].close;$('status').textContent=t('lastCandle')+new Date(c).toLocaleString(locale())+(Date.now()-c>36e5?' '+t('stale'):'')}
+const voteName=n=>({'مومنتوم':t('vMom'),'حجم':t('vVol'),'روند EMA':t('vEma')})[n]||n;
 function render(){const{k,d,e,price,L,bt}=last,i=k.length-1;$('result').hidden=false;
-  $('badge').textContent=names[e.side];$('badge').className='badge '+({buy:'up',sell:'dn',wait:'wait'})[e.side];
-  $('why').textContent=`امتیاز ${e.score} از ۵ (حداقل قدر مطلق ۴ برای سیگنال)`;
-  if(L)rows($('plan'),[['قیمت',fmt(price)],['منطقه ورود',fmt(L.zone[0])+' – '+fmt(L.zone[1])],['نقطه ورود',fmt(L.entry)],['حد ضرر',fmt(L.stop),'dn'],['خروج اول (TP1)',fmt(L.tp1),'up'],['خروج دوم (TP2)',fmt(L.tp2),'up']]);
-  else rows($('plan'),[['قیمت',fmt(price)],['منطقه ورود','فعلاً سیگنالی نیست']]);
-  rows($('ind'),[['RSI (14)',e.r.toFixed(1)],['هیستوگرام MACD',fmt(e.h)],['مومنتوم (10)',e.mo.toFixed(2)+'%'],['حجم نسبت به میانگین ۲۰',e.vr.toFixed(2)+'x'],['ATR (14)',fmt(d.atr[i])],
-    ...e.parts.map(p=>['رأی '+p.name,p.val>0?'صعودی':p.val<0?'نزولی':'خنثی',p.val>0?'up':p.val<0?'dn':''])]);
-  rows($('bt'),[['تست روی گذشته‌ی نزدیک (کارمزد ۰٫۱٪)',''],['تعداد معاملات',String(bt.n)],['درصد برد',bt.n?(bt.w/bt.n*100).toFixed(0)+'%':'—'],['جمع سود/زیان',bt.total.toFixed(2)+'%',bt.total>=0?'up':'dn'],['ورود در تست: قیمت باز شدن کندل بعد؛ خروج: TP1 یا حد ضرر','']]);
+  $('badge').textContent=t(e.side);$('badge').className='badge '+({buy:'up',sell:'dn',wait:'wait'})[e.side];
+  $('why').textContent=t('score',e.score);
+  if(L)rows($('plan'),[[t('price'),fmt(price)],[t('zone'),fmt(L.zone[0])+' – '+fmt(L.zone[1])],[t('entry'),fmt(L.entry)],[t('stop'),fmt(L.stop),'dn'],[t('tp1'),fmt(L.tp1),'up'],[t('tp2'),fmt(L.tp2),'up']]);
+  else rows($('plan'),[[t('price'),fmt(price)],[t('zone'),t('noSignal')]]);
+  rows($('ind'),[['RSI (14)',e.r.toFixed(1)],[t('hist'),fmt(e.h)],[t('mom'),e.mo.toFixed(2)+'%'],[t('volr'),e.vr.toFixed(2)+'x'],['ATR (14)',fmt(d.atr[i])],
+    ...e.parts.map(p=>[t('vote')+voteName(p.name),t(p.val>0?'bull':p.val<0?'bear':'neutral'),p.val>0?'up':p.val<0?'dn':''])]);
+  rows($('bt'),[[t('btTitle'),''],[t('trades'),String(bt.n)],[t('winRate'),bt.n?(bt.w/bt.n*100).toFixed(0)+'%':'—'],[t('total'),bt.total.toFixed(2)+'%',bt.total>=0?'up':'dn'],[t('btNote'),'']]);
   draw()}
 
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function draw(){const cv=$('chart'),g=cv.getContext('2d'),W=cv.width,H=cv.height,c=last.d.c.slice(-100),L=last.L;
-  const lv=L?[[L.entry,'#e8b923'],[L.stop,'#ef5b5b'],[L.tp1,'#26c281'],[L.tp2,'#26c281']]:[];
+  const lv=L?[[L.entry,css('--ac')],[L.stop,css('--dn')],[L.tp1,css('--up')],[L.tp2,css('--up')]]:[];
   const all=c.concat(lv.map(x=>x[0])),mn=Math.min(...all),mx=Math.max(...all),y=v=>H-12-(v-mn)/(mx-mn||1)*(H-24);
-  g.clearRect(0,0,W,H);g.lineWidth=3;g.strokeStyle='#7aa7ff';g.beginPath();c.forEach((v,i)=>g[i?'lineTo':'moveTo'](i/(c.length-1)*W,y(v)));g.stroke();
+  g.clearRect(0,0,W,H);g.lineWidth=3;g.strokeStyle=css('--chart');g.beginPath();c.forEach((v,i)=>g[i?'lineTo':'moveTo'](i/(c.length-1)*W,y(v)));g.stroke();
   g.lineWidth=2;g.setLineDash([8,6]);for(const[v,col]of lv){g.strokeStyle=col;g.beginPath();g.moveTo(0,y(v));g.lineTo(W,y(v));g.stroke()}g.setLineDash([])}
 
 async function askAI(){const key=store.get('gk')||$('key').value.trim(),out=$('aiOut');
-  if(!key){out.textContent='اول کلید Gemini را در تنظیمات وارد کن.';return}
-  if(!last){out.textContent='اول در بخش سیگنال تحلیل بگیر.';return}
+  if(!key){out.textContent=t('needKey');return}
+  if(!last){out.textContent=t('needSig');return}
   const{s,tf,k,d,e,price,L}=last,i=k.length-1,recent=k.slice(-96);
-  const data={symbol:s,timeframe:tf,price,signal:e.side,score:e.score,rsi:e.r,macdHist:e.h,momentumPct:e.mo,volumeRatio:e.vr,atr:d.atr[i],ema50:d.e50[i],ema200:d.e200[i],high96:Math.max(...recent.map(x=>x.h)),low96:Math.min(...recent.map(x=>x.l)),levels:L,last30Closes:d.c.slice(-30)};
-  const prompt='تو تحلیلگر تکنیکال هستی. فقط بر اساس داده زیر، فارسی و کوتاه و بدون مارک‌داون تحلیل کن: روند، RSI، مکدی، مومنتوم، حجم، حمایت و مقاومت، سناریوی صعودی و نزولی، شرط باطل شدن سیگنال و ریسک‌ها. عدد از خودت نساز و قطعیت ادعا نکن.\n'+JSON.stringify(data);
-  out.textContent='در حال تحلیل…';$('aiBtn').disabled=true;let error='';
+  const data={symbol:pure(s),market:isFut(s)?'Binance perpetual futures':'Binance spot',lastCandleTime:new Date(k[i].close).toISOString(),timeframe:tf,price,signal:e.side,score:e.score,rsi:e.r,macdHist:e.h,momentumPct:e.mo,volumeRatio:e.vr,atr:d.atr[i],ema50:d.e50[i],ema200:d.e200[i],high96:Math.max(...recent.map(x=>x.h)),low96:Math.min(...recent.map(x=>x.l)),levels:L,last30Closes:d.c.slice(-30)};
+  const prompt='تو تحلیلگر تکنیکال هستی. فقط بر اساس داده زیر، '+({fa:'به زبان فارسی',en:'به زبان انگلیسی (Answer in English)',ar:'به زبان عربی (أجب بالعربية)'})[lang]+' و کوتاه و بدون مارک‌داون تحلیل کن: روند، RSI، مکدی، مومنتوم، حجم، حمایت و مقاومت، سناریوی صعودی و نزولی، شرط باطل شدن سیگنال و ریسک‌ها. عدد از خودت نساز و قطعیت ادعا نکن.\n'+JSON.stringify(data);
+  out.removeAttribute('data-i');out.dir='auto';out.textContent=t('analyzing');$('aiBtn').disabled=true;let error='';
   for(const model of['gemini-3.8-flash','gemini-3.5-flash-lite']){
     try{const j=await getJSON(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
-      const text=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');if(!text)throw new Error('پاسخ خالی');
-      out.textContent=`${s} (${tf})\n\n${text}`;error='';break}catch(err){error=err.message}}
-  if(error)out.textContent='تحلیل انجام نشد ('+error+'). کلید، اینترنت یا سهمیه رایگان را بررسی کن.';
+      const text=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');if(!text)throw new Error(t('empty'));
+      out.textContent=`${pure(s)} (${tf})\n\n${text}`;error='';break}catch(err){error=err.message}}
+  if(error)out.textContent=t('aiFail',error);
   $('aiBtn').disabled=false}
 
 // ---------- prices ----------
 const num=x=>Number(String(x).replace(/<[^>]*>/g,'').replace(/,/g,''));
 async function tgju(sym){const base='https://api.tgju.org/v1/market/indicator/';
   let j=await getJSON(`${base}today-table-data/${sym}?lang=fa&start=0&length=1`),row=j.data&&j.data[0];
-  if(row&&num(row[0])>0)return{v:num(row[0]),when:'امروز '+String(row[1]||'').replace(/<[^>]*>/g,'')};
+  if(row&&num(row[0])>0)return{v:num(row[0]),when:t('today')+String(row[1]||'').replace(/<[^>]*>/g,'')};
   j=await getJSON(`${base}summary-table-data/${sym}?lang=fa&start=0&length=1`);row=j.data&&j.data[0];
-  if(row&&num(row[3])>0)return{v:num(row[3]),when:'آخرین پایانی '+String(row[7]||row[6]||'').replace(/<[^>]*>/g,'')};
+  if(row&&num(row[3])>0)return{v:num(row[3]),when:t('lastClose')+String(row[7]||row[6]||'').replace(/<[^>]*>/g,'')};
   throw new Error('no data')}
-async function loadPrices(){$('prices').textContent='در حال دریافت…';
-  const items=[['دلار آزاد','price_dollar_rl',true],['تتر','crypto-tether-irr',true],['طلای ۱۸ عیار (گرم)','geram18',true],['سکه امامی','sekee',true],['انس جهانی طلا','ons',false]];
-  const res=await Promise.all(items.map(async([n,s,rial])=>{try{const r=await tgju(s);return[`${n} (${r.when})`,rial?Math.round(r.v/10).toLocaleString('en-US')+' تومان':'$'+fmt(r.v)]}catch(e){return[n,'در دسترس نیست']}}));
-  try{const p=await getJSON('https://data-api.binance.vision/api/v3/ticker/price?symbol=PAXGUSDT');res.push(['PAXG (توکن طلا)','$'+fmt(+p.price)])}catch(e){}
-  rows($('prices'),res)}
+let pxNo=0;
+async function loadPrices(){const my=++pxNo;$('prices').removeAttribute('data-i');$('prices').textContent=t('loading');
+  const items=[[t('usd'),'price_dollar_rl',true],[t('usdt'),'crypto-tether-irr',true],[t('g18'),'geram18',true],[t('coin'),'sekee',true],[t('ons'),'ons',false]];
+  const res=await Promise.all(items.map(async([n,s,rial])=>{try{const r=await tgju(s);return[`${n} (${r.when})`,rial?Math.round(r.v/10).toLocaleString('en-US')+t('toman'):'$'+fmt(r.v)]}catch(e){return[n,t('na')]}}));
+  try{const p=await getJSON('https://data-api.binance.vision/api/v3/ticker/price?symbol=PAXGUSDT');res.push([t('paxgT'),'$'+fmt(+p.price)])}catch(e){}
+  if(my===pxNo)rows($('prices'),res)}
 
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('t-'+b.dataset.t).classList.add('on');if(b.dataset.t==='px')loadPrices()});
+function showTab(n){document.querySelectorAll('nav button,.tab').forEach(x=>x.classList.remove('on'));document.querySelector(`nav [data-t=${n}]`).classList.add('on');$('t-'+n).classList.add('on')}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{showTab(b.dataset.t);if(b.dataset.t==='px')loadPrices();if(b.dataset.t==='wl')renderList()});
 $('go').onclick=()=>analyze(false);$('sym').onchange=$('tf').onchange=()=>analyze(false);
 $('aiBtn').onclick=askAI;$('pxBtn').onclick=loadPrices;
-$('key').value=store.get('gk');$('save').onclick=()=>{$('save').textContent=store.set('gk',$('key').value.trim())?'ذخیره شد ✓':'ذخیره نشد'};
+$('key').value=store.get('gk');$('save').onclick=()=>{$('save').textContent=t(store.set('gk',$('key').value.trim())?'saved':'notSaved')};
+
+// ---------- market mood (Fear & Greed) ----------
+let fg=null,fgFailed=false;
+function renderMood(){const n=$('needle'),val=$('fgVal'),txt=$('fgText'),dt=$('fgDate');
+  if(!fg){n.style.display='none';val.textContent='—';val.style.color='';dt.textContent='';txt.textContent=t(fgFailed?'fgNA':'loading');return}
+  const v=fg.v,z=v<25?0:v<45?1:v<=55?2:v<=75?3:4,col=['var(--dn)','var(--dn)','var(--acTx)','var(--up)','var(--up)'][z];
+  n.style.display='';requestAnimationFrame(()=>n.style.transform=`rotate(${v*1.8-90}deg)`);
+  val.textContent=v;txt.textContent=t('f'+z);val.style.color=txt.style.color=col;
+  dt.textContent=t('updated')+new Date(fg.time).toLocaleDateString(locale(),{timeZone:'UTC'})}
+async function loadMood(){try{const x=(await getJSON('https://api.alternative.me/fng/?limit=1')).data[0],v=Number(x.value);
+    if(!(v>=0&&v<=100))throw 0;fg={v,time:x.timestamp*1000};fgFailed=false}catch(e){fgFailed=true}renderMood()}
+setInterval(()=>{if(!document.hidden)loadMood()},600000);
+
+// ---------- watchlist ----------
+const KNOWN={BTCUSDT:'btc',ETHUSDT:'eth',SOLUSDT:'sol',PAXGUSDT:'paxg',EURUSDT:'eur','f:XAGUSDT':'silver','f:CLUSDT':'wti','f:BZUSDT':'brent','f:NATGASUSDT':'gas'};
+const DEFAULTS=['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','TONUSDT','DOGEUSDT','PAXGUSDT'];
+const QUICK=['f:XAGUSDT','f:CLUSDT','f:BZUSDT','f:NATGASUSDT','EURUSDT','PEPEUSDT','SHIBUSDT','WIFUSDT','BONKUSDT','FLOKIUSDT'];
+const valid=id=>typeof id==='string'&&/^(f:)?[A-Z0-9]{5,24}$/.test(id);
+let list=DEFAULTS.slice();
+try{const x=JSON.parse(store.get('wl'));if(Array.isArray(x))list=x.filter(valid)}catch(e){}
+const label=id=>(KNOWN[id]?t(KNOWN[id]):pure(id).replace(/USDT$/,''))+(isFut(id)?' · '+t('fut'):'');
+function fillSelect(keep){const el=$('sym'),cur=keep||el.value;el.textContent='';
+  for(const id of list)el.add(new Option(label(id),id));
+  if(list.includes(cur))el.value=cur;$('go').disabled=!list.length}
+let wlNo=0;
+function renderList(){const box=$('wlList'),my=++wlNo;box.textContent='';
+  if(!list.length){box.textContent=t('emptyWl');return}
+  for(const id of list){const row=document.createElement('div');row.className='w';
+    const open=document.createElement('button');open.className='open';const nm=document.createElement('span');nm.textContent=label(id);
+    const px=document.createElement('span');px.className='px n';px.textContent='…';open.append(nm,px);
+    open.onclick=()=>{$('sym').value=id;showTab('sig');analyze(false);$('sym').scrollIntoView({block:'center'})};
+    const del=document.createElement('button');del.className='del';del.textContent='✕';del.setAttribute('aria-label',t('remove')+' '+label(id));
+    del.onclick=()=>removeSym(id);row.append(open,del);box.append(row);
+    getJSON(`${api(id)}/ticker/24hr?symbol=${pure(id)}`).then(j=>{if(my!==wlNo)return;const ch=+j.priceChangePercent;
+      px.textContent=fmt(+j.lastPrice)+'  '+(ch>0?'+':'')+ch.toFixed(2)+'%';px.className='px n '+(ch>0?'up':ch<0?'dn':'')})
+     .catch(()=>{if(my===wlNo)px.textContent='—'})}}
+function renderQuick(){const q=$('quick');q.textContent='';
+  for(const id of QUICK.filter(x=>!list.includes(x))){const b=document.createElement('button');b.type='button';b.textContent='+ '+label(id);
+    b.onclick=()=>addSym(id);q.append(b)}}
+function saveList(){store.set('wl',JSON.stringify(list));fillSelect();renderQuick();renderList()}
+function removeSym(id){const was=$('sym').value===id;list=list.filter(x=>x!==id);saveList();
+  if(was){++reqNo;last=null;$('result').hidden=true;$('status').textContent='';if(list.length)analyze(false)}}
+// returns the id if it exists, null if not; throws on network trouble
+async function exists(id){try{await getJSON(`${api(id)}/ticker/24hr?symbol=${pure(id)}`);return id}catch(e){if(e.status===400)return null;throw e}}
+let adding=false;
+async function addSym(raw){if(adding)return;const msg=$('addMsg');let q=String(raw).trim().toUpperCase().replace(/[\/\-_ ]/g,''),tries;
+  if(valid(q)&&QUICK.includes(q))tries=[q];
+  else{q=q.replace(/^F:/,'');if(!/^[A-Z0-9]{1,20}$/.test(q)){msg.textContent=t('badSym');return}
+    const alias={XAG:'f:XAGUSDT',XAGUSD:'f:XAGUSDT',SILVER:'f:XAGUSDT',OIL:'f:CLUSDT',WTI:'f:CLUSDT',USOIL:'f:CLUSDT',BRENT:'f:BZUSDT',UKOIL:'f:BZUSDT',EURUSD:'EURUSDT'};
+    const pair=q.length>4&&q.endsWith('USDT')?q:q+'USDT';
+    tries=alias[q]?[alias[q]]:[pair,'f:'+pair,'f:1000'+pair]}
+  adding=true;msg.textContent=t('checking');let found=null,failed=false;
+  for(const id of tries){if(list.includes(id)){found=id;break}try{found=await exists(id)}catch(e){failed=true}if(found)break}
+  adding=false;
+  if(!found){msg.textContent=t(failed?'netErr':'notFound');return}
+  if(list.includes(found)){msg.textContent=t('exists');return}
+  const first=!list.length;list.push(found);saveList();$('addSym').value='';msg.textContent=t('added')+' '+label(found);
+  if(first)analyze(false)}
+$('addForm').onsubmit=e=>{e.preventDefault();addSym($('addSym').value)};
+
+// ---------- language & theme ----------
+function applyTheme(){document.documentElement.dataset.theme=theme;
+  document.querySelectorAll('#themes button').forEach(b=>b.classList.toggle('on',b.dataset.th===theme));
+  const bg=css('--bg'),full=bg.length===4?'#'+[...bg.slice(1)].map(x=>x+x).join(''):bg;
+  try{tg.setHeaderColor(full);tg.setBackgroundColor(full)}catch(e){}
+  if(last)draw()}
+function applyLang(){const h=document.documentElement;h.lang=lang;h.dir=lang==='en'?'ltr':'rtl';document.title=t('title');
+  document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));
+  document.querySelectorAll('#langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+  renderMood();fillSelect();renderQuick();$('addMsg').textContent='';if($('t-wl').classList.contains('on'))renderList();
+  document.querySelectorAll('[data-ph]').forEach(el=>el.placeholder=t(el.dataset.ph));
+  if(last){render();showStatus()}else $('status').textContent=''}
+document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;store.set('lang',lang);applyLang();if($('t-px').classList.contains('on'))loadPrices()});
+document.querySelectorAll('#themes button').forEach(b=>b.onclick=()=>{theme=b.dataset.th;store.set('theme',theme);applyTheme()});
+applyLang();applyTheme();loadMood();
 setInterval(()=>{if(last&&!document.hidden)analyze(true)},30000);
 analyze(false);
 </script>
