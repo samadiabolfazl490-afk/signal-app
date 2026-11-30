@@ -389,7 +389,7 @@ const api=id=>isFut(id)?'https://fapi.binance.com/fapi/v1':'https://data-api.bin
 // ---------- real spot gold (XAU/USD) from Twelve Data; the free plan allows 800 requests a day, so candles are cached ----------
 const GOLD='XAUUSD',TDTF={'1m':'1min','5m':'5min','15m':'15min','30m':'30min','1h':'1h','4h':'4h','1d':'1day','1w':'1week'},goldCache={};
 function parseGold(values,step,now){return values.map(x=>{const d=x.datetime,open=Date.parse(d.length>10?d.replace(' ','T')+'Z':d+'T00:00:00Z');
-    return{o:+x.open,h:+x.high,l:+x.low,c:+x.close,v:null,close:open+step-1}}).filter(x=>x.close<now&&[x.o,x.h,x.l,x.c].every(Number.isFinite)).sort((a,b)=>a.close-b.close)}
+    return{o:+x.open,h:+x.high,l:+x.low,c:+x.close,v:null,close:open+step-1}}).filter(x=>x.close<now&&(step>=864e5||marketOpen(x.close+1-step))&&[x.o,x.h,x.l,x.c].every(Number.isFinite)).sort((a,b)=>a.close-b.close)}
 // when to ask again: after the next candle closes; if it has not arrived, wait a while (longer when the market is closed)
 function goldNext(k,step,now){const due=k[k.length-1].close+step+5000;if(due>now)return due;
   return now+(marketOpen(now)?Math.max(6e4,Math.min(step/5,9e5)):18e5)}
@@ -399,7 +399,7 @@ async function goldKlines(tf){const key=store.get('tdk');if(!key)throw new Error
   if(c.busy)return c.busy;
   if(Date.now()<c.next){if(c.k)return c.k;throw c.err}
   return c.busy=(async()=>{try{
-      const j=await getJSON(`https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=${TDTF[tf]}&outputsize=1000&timezone=UTC&apikey=${encodeURIComponent(key)}`);
+      const j=await getJSON(`https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=${TDTF[tf]}&outputsize=5000&timezone=UTC&apikey=${encodeURIComponent(key)}`);
       if(j.status!=='ok')throw new Error(t(j.code===429?'tdLimit':j.code===401?'tdBad':'tdFail'));
       const k=parseGold(j.values,TFMS[tf],Date.now());if(!k.length)throw new Error(t('noData'));
       c.k=k;c.err=null;c.next=goldNext(k,TFMS[tf],Date.now());return k
