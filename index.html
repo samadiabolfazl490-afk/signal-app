@@ -425,7 +425,7 @@ function render(){const{k,d,e,price,L,bt,st,x,wait}=last,i=k.length-1;$('result'
   $('badge').textContent=t(e.side);$('badge').className='badge '+({buy:'up',sell:'dn',wait:'wait'})[e.side];
   const nb=e.parts.filter(p=>p.val>0).length,ns=e.parts.filter(p=>p.val<0).length;
   $('why').textContent=st==='seven'?t('score7').replace(/[7۷٧]/g,e.parts.length).replace('{b}',nb).replace('{s}',ns).replace('{n}',e.need)+(d.e200[i]==null?' '+t('noTrend'):'')
-    :t('exp')+' · '+(st==='sp2l'?t(x?'spSig':wait>0?'spUp':wait<0?'spDn':'spNone'):t(x?'qmSig':'qmNone'));
+    :(st==='sp2l'?t(x?'spSig':wait>0?'spUp':wait<0?'spDn':'spNone'):t(x?'qmSig':'qmNone'));
   if(L&&x)rows($('plan'),[[t('price'),fmt(price)],[t(x.limit?'entryLimit':'entry'),fmt(L.entry)],[t('stop'),fmt(L.stop),'dn'],[t('tpRR','1:'+L.rr),fmt(L.tp1),'up']]);
   else if(L)rows($('plan'),[[t('price'),fmt(price)],[t('zone'),fmt(L.zone[0])+' – '+fmt(L.zone[1])],[t('entry'),fmt(L.entry)],[t('stop'),fmt(L.stop),'dn'],[t('tp1'),fmt(L.tp1),'up'],[t('tp2'),fmt(L.tp2),'up']]);
   else rows($('plan'),[[t('price'),fmt(price)],[t('zone'),t('noSignal')]]);
