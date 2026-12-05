@@ -222,7 +222,7 @@ input[type=checkbox]{width:auto}.chk{display:flex!important;gap:8px;align-items:
   <div class="card"><button id="aiBtn" data-i="aiBtn">تحلیل تکنیکال با هوش مصنوعی</button></div>
   <div class="card" id="aiOut" data-i="aiHint">اول در بخش «سیگنال» یک تحلیل بگیر، بعد این دکمه را بزن.</div>
   <div class="card" id="chatCard">
-    <div class="h" data-i="chatTitle"></div>
+    <div class="h" style="display:flex;justify-content:space-between;align-items:center"><span data-i="chatTitle"></span><button type="button" id="chatClr" aria-label="clear chat" style="width:auto;padding:4px 12px;background:var(--field);color:var(--tx);font-weight:normal">🗑</button></div>
     <div id="chatLog" aria-live="polite"></div>
     <form id="chatForm"><button type="button" id="chatMic" aria-label="mic">🎤</button><button type="button" id="chatVol" aria-label="speaker">🔇</button><input id="chatIn" maxlength="400" autocomplete="off" data-ph="chatPh"><button id="chatSend" data-i="chatSend"></button></form>
   </div>
@@ -1171,23 +1171,40 @@ function syncVol(){$('chatVol').textContent=ttsOn?'🔊':'🔇'}
 function speak(txt){if(!ttsOn||!txt||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=VM[lang]||'en-US';speechSynthesis.speak(u)}catch(e){}}
 $('chatVol').onclick=()=>{ttsOn=!ttsOn;store.set('tts',ttsOn?'1':'0');syncVol();if(!ttsOn&&'speechSynthesis' in window)speechSynthesis.cancel();else speak(({fa:'صدا روشن شد',en:'Sound on',ar:'تم تشغيل الصوت'})[lang])};
 syncVol();
-let rec=null;
-const MICMSG={fa:'میکروفون در دسترس نیست. اجازه میکروفون را به تلگرام/مرورگر بده، یا از میکروفون کیبورد گوشی استفاده کن.',en:'Microphone not available. Allow mic access for the browser/Telegram, or use the keyboard mic.',ar:'الميكروفون غير متاح. اسمح بالوصول إلى الميكروفون أو استخدم ميكروفون لوحة المفاتيح.'};
-function stopRec(){if(rec&&rec.mr.state!=='inactive')rec.mr.stop()}
+let rec=null,micBusy=false;
+const MICMSG={fa:'میکروفون در دسترس نیست. اجازه میکروفون را به تلگرام/مرورگر بده و دوباره بزن، یا از میکروفون کیبورد گوشی استفاده کن.',en:'Microphone not available. Allow mic access and tap again, or use the keyboard mic.',ar:'الميكروفون غير متاح. اسمح بالوصول وأعد المحاولة، أو استخدم ميكروفون لوحة المفاتيح.'};
+const RECMSG={fa:'در حال ضبط… دوباره 🎤 را بزن تا تمام شود',en:'Recording… tap again to finish',ar:'جارٍ التسجيل… اضغط مرة أخرى للإنهاء'};
+const SHORTMSG={fa:'صدا ضبط نشد، دوباره بزن و کمی بیشتر حرف بزن.',en:'No audio captured, tap and speak a bit longer.',ar:'لم يتم تسجيل صوت، حاول مرة أخرى.'};
+// records raw audio and encodes a 16 kHz mono WAV, which Gemini accepts on every phone (MediaRecorder formats vary)
+function wavFrom(chunks,rate,out){let n=0;for(const c of chunks)n+=c.length;const all=new Float32Array(n);let o=0;for(const c of chunks){all.set(c,o);o+=c.length}
+  const ratio=rate/out,len=Math.floor(n/ratio),pcm=new Int16Array(len);
+  for(let i=0;i<len;i++){const v=Math.max(-1,Math.min(1,all[Math.floor(i*ratio)]||0));pcm[i]=v<0?v*32768:v*32767}
+  const buf=new ArrayBuffer(44+len*2),dv=new DataView(buf),W=(p,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(p+i,t.charCodeAt(i))};
+  W(0,'RIFF');dv.setUint32(4,36+len*2,true);W(8,'WAVE');W(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,out,true);dv.setUint32(28,out*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);W(36,'data');dv.setUint32(40,len*2,true);
+  new Int16Array(buf,44,len).set(pcm);return{samples:len,bytes:new Uint8Array(buf)}}
+function b64of(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+function micUI(on){$('chatMic').classList.toggle('rec',on);$('chatMic').textContent=on?'⏹':'🎤';$('chatIn').placeholder=on?(RECMSG[lang]||RECMSG.en):t('chatPh')}
+async function stopRec(){const r=rec;if(!r)return;rec=null;micUI(false);
+  try{r.node.disconnect();r.src.disconnect()}catch(e){}
+  r.st.getTracks().forEach(x=>x.stop());const rate=r.ctx.sampleRate;try{r.ctx.close()}catch(e){}
+  const w=wavFrom(r.chunks,rate,16000);
+  if(w.samples<16000*0.6){chatPush('sys',SHORTMSG[lang]||SHORTMSG.en);return}
+  chatSend('',{mime:'audio/wav',b64:b64of(w.bytes)})}
 $('chatMic').onclick=async()=>{
   if(rec){stopRec();return}
-  if(chat.busy)return;
-  try{if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error('x');
-    const st=await navigator.mediaDevices.getUserMedia({audio:true}),mr=new MediaRecorder(st),parts=[];
-    rec={mr,st};$('chatMic').classList.add('rec');$('chatMic').textContent='⏹';
-    try{speechSynthesis.cancel()}catch(e){}
-    const timer=setTimeout(stopRec,60000);
-    mr.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
-    mr.onstop=async()=>{clearTimeout(timer);st.getTracks().forEach(x=>x.stop());rec=null;$('chatMic').classList.remove('rec');$('chatMic').textContent='🎤';
-      const mime=(mr.mimeType||'audio/webm').split(';')[0],blob=new Blob(parts,{type:mime});if(blob.size<1500)return;
-      const b64=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.readAsDataURL(blob)});
-      chatSend('',{mime,b64})};
-    mr.start()}catch(e){rec=null;chatPush('sys',MICMSG[lang]||MICMSG.en)}};
+  if(chat.busy||micBusy)return;
+  micBusy=true;
+  try{const AC=window.AudioContext||window.webkitAudioContext;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!AC)throw new Error('x');
+    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}),ctx=new AC();
+    if(ctx.state==='suspended')await ctx.resume();
+    const src=ctx.createMediaStreamSource(st),node=ctx.createScriptProcessor(4096,1,1),mute=ctx.createGain(),chunks=[];mute.gain.value=0;
+    node.onaudioprocess=e=>{chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)))};
+    src.connect(node);node.connect(mute);mute.connect(ctx.destination);
+    rec={st,ctx,src,node,chunks};micUI(true);try{speechSynthesis.cancel()}catch(e){}
+    setTimeout(()=>{if(rec&&rec.chunks===chunks)stopRec()},60000)
+  }catch(e){rec=null;micUI(false);chatPush('sys',MICMSG[lang]||MICMSG.en)}
+  finally{micBusy=false}};
+$('chatClr').onclick=()=>{chat.log=[];chat.hist=[];try{speechSynthesis.cancel()}catch(e){}renderChat()};
 $('chatForm').onsubmit=e=>{e.preventDefault();const v=$('chatIn').value;$('chatIn').value='';chatSend(v)};
 
 // ======================= trading layer: brokers, safety gate, paper trading =======================
