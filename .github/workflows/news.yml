@@ -1,0 +1,28 @@
+name: update-news
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch economic calendar
+        run: |
+          set -e
+          UA="Mozilla/5.0 (compatible; signal-pilot)"
+          curl -fsSL -A "$UA" https://nfs.faireconomy.media/ff_calendar_thisweek.json -o this.json
+          jq -e 'type=="array"' this.json > /dev/null
+          curl -fsSL -A "$UA" https://nfs.faireconomy.media/ff_calendar_nextweek.json -o next.json || echo '[]' > next.json
+          jq -e 'type=="array"' next.json > /dev/null || echo '[]' > next.json
+          jq -s '{generated:(now|todate),events:(.[0]+.[1])}' this.json next.json > news.json
+          rm this.json next.json
+      - name: Commit news.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add news.json
+          git diff --cached --quiet || (git commit -m "update news" && git push)
