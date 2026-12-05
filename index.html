@@ -128,10 +128,10 @@ nav{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 #chatChips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#chatChips button{width:auto;padding:6px 12px;background:var(--field);color:var(--tx);border:1px solid var(--line);font-size:12px;font-weight:normal}
 #chatLog{max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
 .msg{padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.7;white-space:pre-wrap;max-width:92%}.msg.user{background:var(--ac);color:#111;align-self:flex-end}.msg.ai{background:var(--field);align-self:flex-start}.msg.sys{color:var(--mu);font-size:11px;align-self:center;text-align:center}
-#chatForm{display:grid;grid-template-columns:1fr auto;gap:8px}#chatForm button{width:auto;padding:10px 18px}
+#chatForm{display:grid;grid-template-columns:auto auto 1fr auto;gap:8px}#chatForm button{width:auto;padding:10px 14px}#chatMic.rec{background:#ff5c5c;color:#fff}
 #annList .row{align-items:center}#annList .del{width:auto;padding:4px 10px;background:var(--field);color:var(--tx);font-weight:normal}
 .annBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.annBtns #annShow{grid-column:1/-1}
-#goChat{margin-top:8px}
+
 input[type=checkbox]{width:auto}.chk{display:flex!important;gap:8px;align-items:center}.chk span{margin:0!important}
 #at-kill{margin:10px 0;background:var(--field);color:var(--tx);border:1px solid var(--line)}#at-kill.on{background:var(--dn);color:#fff}
 #autoLog{font-size:11px;line-height:1.8;max-height:200px;overflow:auto;margin-top:8px}
@@ -179,7 +179,7 @@ input[type=checkbox]{width:auto}.chk{display:flex!important;gap:8px;align-items:
   <div id="result" hidden>
     <div class="card"><div class="badge" id="badge"></div><div class="mu" id="why" style="text-align:center"></div></div>
     <div class="card" id="plan"></div>
-    <div class="card" id="chartCard"><div class="chartBar" dir="ltr"><span id="ohlc" class="n"></span><button type="button" id="zOut" aria-label="zoom out">−</button><button type="button" id="zIn" aria-label="zoom in">+</button><button type="button" id="zReset" aria-label="reset">⟲</button></div><canvas id="chart" dir="ltr"></canvas><div class="legend" dir="ltr"><span style="--c:#f5a524">EMA 20</span><span style="--c:#2fbf71">EMA 50</span><span style="--c:#c06cf0">EMA 100</span><span style="--c:#ff5c5c">EMA 200</span></div><div class="mu chartHint" data-i="chartHint"></div><button type="button" id="goChat" data-i="goChat"></button></div>
+    <div class="card" id="chartCard"><div class="chartBar" dir="ltr"><span id="ohlc" class="n"></span><button type="button" id="zOut" aria-label="zoom out">−</button><button type="button" id="zIn" aria-label="zoom in">+</button><button type="button" id="zReset" aria-label="reset">⟲</button></div><canvas id="chart" dir="ltr"></canvas><div class="legend" dir="ltr"><span style="--c:#f5a524">EMA 20</span><span style="--c:#2fbf71">EMA 50</span><span style="--c:#c06cf0">EMA 100</span><span style="--c:#ff5c5c">EMA 200</span></div><div class="mu chartHint" data-i="chartHint"></div></div>
     <div class="card" id="ind"></div>
     <div class="card" id="bt"></div>
   </div>
@@ -223,14 +223,8 @@ input[type=checkbox]{width:auto}.chk{display:flex!important;gap:8px;align-items:
   <div class="card" id="aiOut" data-i="aiHint">اول در بخش «سیگنال» یک تحلیل بگیر، بعد این دکمه را بزن.</div>
   <div class="card" id="chatCard">
     <div class="h" data-i="chatTitle"></div>
-    <div id="chatChips"></div>
     <div id="chatLog" aria-live="polite"></div>
-    <form id="chatForm"><input id="chatIn" maxlength="400" autocomplete="off" data-ph="chatPh"><button id="chatSend" data-i="chatSend"></button></form>
-  </div>
-  <div class="card" id="annCard">
-    <div class="h" data-i="annTitle"></div>
-    <div id="annList"></div>
-    <div class="annBtns"><button type="button" id="annUndo" data-i="annUndo"></button><button type="button" id="annClear" data-i="annClear"></button><button type="button" id="annShow" data-i="annShow"></button></div>
+    <form id="chatForm"><button type="button" id="chatMic" aria-label="mic">🎤</button><button type="button" id="chatVol" aria-label="speaker">🔇</button><input id="chatIn" maxlength="400" autocomplete="off" data-ph="chatPh"><button id="chatSend" data-i="chatSend"></button></form>
   </div>
 </section>
 
@@ -560,7 +554,7 @@ function applyOps(list,ops,ctx){let cur=list.slice();const rep={added:0,removed:
 function parseChatJSON(txt){let s=String(txt||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');
   const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('bad json');
   const j=JSON.parse(s.slice(a,b+1));if(!j||typeof j!=='object')throw new Error('bad json');
-  return{reply:cleanText(j.reply,600),ops:Array.isArray(j.ops)?j.ops:[]}}
+  return{reply:cleanText(j.reply,600),heard:cleanText(j.heard,300),ops:Array.isArray(j.ops)?j.ops:[]}}
 // the shape's prices (used so the chart scale can include drawings)
 function shapePrices(s){const o=[];
   if(s.p!=null)o.push(s.p);for(const q of[s.a,s.b,s.c])if(q)o.push(q.p);for(const q of s.pts||[])o.push(q.p);
@@ -837,13 +831,15 @@ setInterval(()=>{if(!document.hidden)tickClocks()},1000);
 
 // ---------- economic calendar (TradingView widget, loaded only when the tab is opened) ----------
 let newsKey='';
-function loadNews(){const key=lang+theme;if(key===newsKey)return;newsKey=key;const box=$('news');box.textContent='';
-  const w=document.createElement('div');w.className='tradingview-widget-container';
-  const inner=document.createElement('div');inner.className='tradingview-widget-container__widget';
-  const sc=document.createElement('script');sc.src='https://s3.tradingview.com/external-embedding/embed-widget-events.js';sc.async=true;
-  sc.onerror=()=>{newsKey='';box.textContent=t('na')};
-  sc.text=JSON.stringify({colorTheme:theme==='white'?'light':'dark',isTransparent:false,width:'100%',height:140,locale:lang==='ar'?'ar_AE':'en',importanceFilter:'1',countryFilter:'us,eu,gb,jp,au,nz,ca,ch,cn'});
-  w.append(inner,sc);box.append(w)}
+function loadNews(){const box=$('news');box.textContent='';
+  Promise.race([newsPromise,new Promise(r=>setTimeout(r,4000))]).then(()=>{
+    if(!newsFeed.ok){box.textContent=t('newsOff');return}
+    const ev=newsFeed.events.filter(e=>e.t>Date.now()-36e5).slice(0,14);
+    const h=document.createElement('div');h.style.cssText='font-size:12px;opacity:.7;margin-bottom:6px';h.textContent='Forex Factory · '+t('newsStat').replace('{a}',newsFeed.events.length);box.append(h);
+    if(!ev.length){box.append(document.createTextNode('—'));return}
+    ev.forEach(e=>{const r=document.createElement('div');r.style.cssText='display:flex;gap:8px;padding:6px 0;border-top:1px solid rgba(128,128,128,.2);font-size:14px';
+      const d=new Date(e.t),day=d.toLocaleDateString(locale(),{weekday:'short',day:'numeric',month:'short'});
+      r.textContent='🔴 '+day+' '+hhmm(e.t)+' · '+e.cur+' · '+e.title;box.append(r)})})}
 function openPage(n){showTab(n);scrollTo(0,0);if(n==='ses')renderSessions();if(n==='sig')loadNews()}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openPage(b.dataset.go));
 $('ffBtn').onclick=()=>{const u='https://www.forexfactory.com/calendar';if(tg&&tg.initData&&tg.openLink)tg.openLink(u);else window.open(u,'_blank','noopener')};
@@ -1037,7 +1033,7 @@ function applyLang(){const h=document.documentElement;h.lang=lang;h.dir=lang==='
   sesSummary();if($('t-ses').classList.contains('on'))renderSessions();if($('t-sig').classList.contains('on'))loadNews();
   renderTicker();renderMood();fillSelect();renderQuick();$('addMsg').textContent='';if($('t-wl').classList.contains('on'))renderList();
   document.querySelectorAll('[data-ph]').forEach(el=>el.placeholder=t(el.dataset.ph));
-  renderChat();renderChips();renderAnnList();renderAuto();
+  renderChat();renderAnnList();renderAuto();
   if(last){render();showStatus()}else $('status').textContent=''}
 document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;store.set('lang',lang);applyLang();closeSheets()});
 document.querySelectorAll('#themes button').forEach(b=>b.onclick=()=>{theme=b.dataset.th;store.set('theme',theme);applyTheme();closeSheets()});
@@ -1128,7 +1124,7 @@ function renderChat(){const box=$('chatLog');if(!box)return;box.textContent='';
 const CHIPS=[['chipSr','cmdSr'],['chipFvg','cmdFvg'],['chipOb','cmdOb'],['chipFib','cmdFib'],['chipPd','cmdPd'],['chipTrend','cmdTrend']];
 function renderChips(){const box=$('chatChips');if(!box)return;box.textContent='';
   for(const[l,c]of CHIPS){const b=document.createElement('button');b.type='button';b.textContent=t(l);b.onclick=()=>chatSend(t(c));box.append(b)}}
-function chatSystem(){return`You are the drawing and chart assistant inside a trading-signal app. The user writes commands in Persian, English or Arabic. You answer ONLY with one JSON object {"reply":"...","ops":[...]} (no markdown, no code fences).
+function chatSystem(){return`You are the drawing and chart assistant inside a trading-signal app. The user writes commands in Persian, English or Arabic. You answer ONLY with one JSON object {"reply":"...","ops":[...]} (no markdown, no code fences). If the user's command arrives as an audio message, listen to it, treat what was said as the command, and also add "heard":"<short transcript>" to the JSON. Your reply is read aloud, so keep it conversational and free of symbols.
 "reply": 1-3 short sentences in ${({fa:'Persian',en:'English',ar:'Arabic'})[lang]}. Say what you drew and why, from the data only. Never promise profit and never claim certainty.
 Chart data: "candles" are [i,open,high,low,close]; i is the candle index inside this window (0 = oldest, windowCandles-1 = newest). You may use i up to (windowCandles-1)+80 to draw into the future. Anchors are {"i":number,"p":price}. Every price MUST come from the data (candles, swings, fvgs, orderBlocks, supportResistance, price, atr); never invent prices.
 Operations:
@@ -1148,12 +1144,12 @@ function chatData(){const{s,tf,k,d}=last,len=k.length,W=Math.min(len,120),start=
     orderBlocks:dd.ob.filter(o=>!o.mitigated&&inWin(o)).slice(-6).map(o=>({i:w(o.i),dir:o.dir,lo:rd(o.lo),hi:rd(o.hi)})),
     supportResistance:dd.sr.slice(0,8).map(l=>({p:rd(l.p),touches:l.touches})),
     drawings:annFor().map(x=>({id:x.id,type:x.type,label:x.label,auto:x.auto}))}}
-async function chatSend(text){text=String(text||'').trim().slice(0,400);if(!text||chat.busy)return;
-  chatPush('user',text);const key=store.get('gk')||$('key').value.trim();
+async function chatSend(text,audio){text=String(text||'').trim().slice(0,400);if((!text&&!audio)||chat.busy)return;
+  chatPush('user',audio?'🎤 …':text);const uIdx=chat.log.length-1;const key=store.get('gk')||$('key').value.trim();
   if(!key){chatPush('sys',t('needKey'));return}
   chat.busy=true;$('chatSend').disabled=true;
   try{if(!last)await analyze(false);if(!last)throw new Error(t('needSig'));
-    const data=chatData(),contents=[...chat.hist.slice(-6).map(m=>({role:m.role,parts:[{text:m.text}]})),{role:'user',parts:[{text:JSON.stringify({userCommand:text,chart:data})}]}];
+    const data=chatData(),contents=[...chat.hist.slice(-6).map(m=>({role:m.role,parts:[{text:m.text}]})),{role:'user',parts:[{text:JSON.stringify({userCommand:audio?'(audio message: listen and follow it)':text,chart:data})},...(audio?[{inlineData:{mimeType:audio.mime,data:audio.b64}}]:[])]}];
     let out=null,error='';
     for(const model of MODELS){try{
         const j=await getJSON(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
@@ -1161,17 +1157,38 @@ async function chatSend(text){text=String(text||'').trim().slice(0,400);if(!text
         out=parseChatJSON((j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join(''));error='';break}catch(e){error=e.message}}
     if(!out)throw new Error(error||t('empty'));
     const{k,tf}=last,len=k.length,W=Math.min(len,120),r=applyOps(annFor(),out.ops,{k,tfms:TFMS[tf],price:k[len-1].c,start:len-W,maxAhead:80,atr:last.d.atr});
-    chat.hist.push({role:'user',text},{role:'model',text:out.reply||'…'});
+    if(audio&&chat.log[uIdx]){chat.log[uIdx].text='🎤 '+(out.heard||'…');renderChat()}
+    chat.hist.push({role:'user',text:audio?(out.heard||'(voice)'):text},{role:'model',text:out.reply||'…'});
     if(r.rep.added||r.rep.removed||r.rep.updated)annSet(r.list);
-    chatPush('ai',out.reply||'…');
+    chatPush('ai',out.reply||'…');speak(out.reply);
     chatPush('sys',(r.rep.added||r.rep.removed||r.rep.updated?fill2(t('chatDone'),{a:r.rep.added,b:r.rep.removed,c:r.rep.updated}):t('chatNothing'))+(r.rep.errors.length?' '+fill2(t('chatSkipped'),{a:r.rep.errors.length}):''))
   }catch(e){chatPush('sys',t('aiFail',e.message))}
   finally{chat.busy=false;$('chatSend').disabled=false}}
+// ---- voice: record -> Gemini (audio in), replies read aloud with the phone's own voice ----
+let ttsOn=store.get('tts')==='1';
+const VM={fa:'fa-IR',en:'en-US',ar:'ar-SA'};
+function syncVol(){$('chatVol').textContent=ttsOn?'🔊':'🔇'}
+function speak(txt){if(!ttsOn||!txt||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=VM[lang]||'en-US';speechSynthesis.speak(u)}catch(e){}}
+$('chatVol').onclick=()=>{ttsOn=!ttsOn;store.set('tts',ttsOn?'1':'0');syncVol();if(!ttsOn&&'speechSynthesis' in window)speechSynthesis.cancel();else speak(({fa:'صدا روشن شد',en:'Sound on',ar:'تم تشغيل الصوت'})[lang])};
+syncVol();
+let rec=null;
+const MICMSG={fa:'میکروفون در دسترس نیست. اجازه میکروفون را به تلگرام/مرورگر بده، یا از میکروفون کیبورد گوشی استفاده کن.',en:'Microphone not available. Allow mic access for the browser/Telegram, or use the keyboard mic.',ar:'الميكروفون غير متاح. اسمح بالوصول إلى الميكروفون أو استخدم ميكروفون لوحة المفاتيح.'};
+function stopRec(){if(rec&&rec.mr.state!=='inactive')rec.mr.stop()}
+$('chatMic').onclick=async()=>{
+  if(rec){stopRec();return}
+  if(chat.busy)return;
+  try{if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error('x');
+    const st=await navigator.mediaDevices.getUserMedia({audio:true}),mr=new MediaRecorder(st),parts=[];
+    rec={mr,st};$('chatMic').classList.add('rec');$('chatMic').textContent='⏹';
+    try{speechSynthesis.cancel()}catch(e){}
+    const timer=setTimeout(stopRec,60000);
+    mr.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+    mr.onstop=async()=>{clearTimeout(timer);st.getTracks().forEach(x=>x.stop());rec=null;$('chatMic').classList.remove('rec');$('chatMic').textContent='🎤';
+      const mime=(mr.mimeType||'audio/webm').split(';')[0],blob=new Blob(parts,{type:mime});if(blob.size<1500)return;
+      const b64=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.readAsDataURL(blob)});
+      chatSend('',{mime,b64})};
+    mr.start()}catch(e){rec=null;chatPush('sys',MICMSG[lang]||MICMSG.en)}};
 $('chatForm').onsubmit=e=>{e.preventDefault();const v=$('chatIn').value;$('chatIn').value='';chatSend(v)};
-$('annUndo').onclick=annUndoDo;
-$('annClear').onclick=function(){if(this.dataset.sure){this.dataset.sure='';this.textContent=t('annClear');annSet([])}else{this.dataset.sure='1';this.textContent=t('annClearSure');setTimeout(()=>{this.dataset.sure='';this.textContent=t('annClear')},4000)}};
-$('annShow').onclick=()=>{showTab('sig');scrollTo(0,0)};
-$('goChat').onclick=()=>{showTab('ai');scrollTo(0,0)};
 
 // ======================= trading layer: brokers, safety gate, paper trading =======================
 const BK_DEF={mode:'off',risk:'0.5',maxOpen:'2',dailyLoss:'2',cap:'1000',url:'',token:'',liveOk:false,kill:false};
