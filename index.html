@@ -601,7 +601,7 @@ let last=null,reqNo=0;
 
 function rows(el,list){el.textContent='';for(const[a,b,cls]of list){const r=document.createElement('div');r.className='row';
   const x=document.createElement('span');x.textContent=a;const y=document.createElement('span');y.className='n '+(cls||'');y.textContent=b;r.append(x,y);el.append(r)}}
-async function getJSON(u,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+async function getJSON(u,opt,ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
   try{const r=await fetch(u,{...opt,signal:c.signal});if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});return await r.json()}finally{clearTimeout(t)}}
 const isFut=id=>id.startsWith('f:'),pure=id=>id.replace('f:','');
 const api=id=>isFut(id)?'https://fapi.binance.com/fapi/v1':'https://data-api.binance.vision/api/v3';
@@ -1153,7 +1153,7 @@ async function chatSend(text,audio){text=String(text||'').trim().slice(0,400);if
     let out=null,error='';
     for(const model of MODELS){try{
         const j=await getJSON(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
-          body:JSON.stringify({systemInstruction:{parts:[{text:chatSystem()}]},contents,generationConfig:{responseMimeType:'application/json',temperature:0.2}})});
+          body:JSON.stringify({systemInstruction:{parts:[{text:chatSystem()}]},contents,generationConfig:{responseMimeType:'application/json',temperature:0.2}})},60000);
         out=parseChatJSON((j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join(''));error='';break}catch(e){error=e.message}}
     if(!out)throw new Error(error||t('empty'));
     const{k,tf}=last,len=k.length,W=Math.min(len,120),r=applyOps(annFor(),out.ops,{k,tfms:TFMS[tf],price:k[len-1].c,start:len-W,maxAhead:80,atr:last.d.atr});
@@ -1188,21 +1188,26 @@ async function stopRec(){const r=rec;if(!r)return;rec=null;micUI(false);
   try{r.node.disconnect();r.src.disconnect()}catch(e){}
   r.st.getTracks().forEach(x=>x.stop());const rate=r.ctx.sampleRate;try{r.ctx.close()}catch(e){}
   const w=wavFrom(r.chunks,rate,16000);
+  if(r.chunks.length&&r.chunks.every(c=>c.every(v=>Math.abs(v)<0.001))){chatPush('sys',(SHORTMSG[lang]||SHORTMSG.en)+' [silent]');return}
   if(w.samples<16000*0.6){chatPush('sys',SHORTMSG[lang]||SHORTMSG.en);return}
   chatSend('',{mime:'audio/wav',b64:b64of(w.bytes)})}
 $('chatMic').onclick=async()=>{
   if(rec){stopRec();return}
   if(chat.busy||micBusy)return;
-  micBusy=true;
-  try{const AC=window.AudioContext||window.webkitAudioContext;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!AC)throw new Error('x');
-    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}),ctx=new AC();
-    if(ctx.state==='suspended')await ctx.resume();
+  micBusy=true;let st=null,ctx=null;
+  try{const AC=window.AudioContext||window.webkitAudioContext;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!AC)throw new Error('unsupported');
+    // must be created before any await, otherwise iPhone keeps it suspended
+    ctx=new AC();ctx.resume().catch(()=>{});
+    st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    if(ctx.state!=='running')await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,1500))]);
+    if(ctx.state!=='running')throw new Error('audio '+ctx.state);
     const src=ctx.createMediaStreamSource(st),node=ctx.createScriptProcessor(4096,1,1),mute=ctx.createGain(),chunks=[];mute.gain.value=0;
     node.onaudioprocess=e=>{chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)))};
     src.connect(node);node.connect(mute);mute.connect(ctx.destination);
     rec={st,ctx,src,node,chunks};micUI(true);try{speechSynthesis.cancel()}catch(e){}
     setTimeout(()=>{if(rec&&rec.chunks===chunks)stopRec()},60000)
-  }catch(e){rec=null;micUI(false);chatPush('sys',MICMSG[lang]||MICMSG.en)}
+  }catch(e){rec=null;micUI(false);if(st)st.getTracks().forEach(x=>x.stop());if(ctx)ctx.close().catch(()=>{});
+    chatPush('sys',(MICMSG[lang]||MICMSG.en)+' ['+(e.name==='Error'?e.message:e.name)+']')}
   finally{micBusy=false}};
 $('chatClr').onclick=()=>{chat.log=[];chat.hist=[];try{speechSynthesis.cancel()}catch(e){}renderChat()};
 $('chatForm').onsubmit=e=>{e.preventDefault();const v=$('chatIn').value;$('chatIn').value='';chatSend(v)};
