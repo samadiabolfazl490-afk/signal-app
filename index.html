@@ -1184,30 +1184,40 @@ function wavFrom(chunks,rate,out){let n=0;for(const c of chunks)n+=c.length;cons
   new Int16Array(buf,44,len).set(pcm);return{samples:len,bytes:new Uint8Array(buf)}}
 function b64of(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
 function micUI(on){$('chatMic').classList.toggle('rec',on);$('chatMic').textContent=on?'⏹':'🎤';$('chatIn').placeholder=on?(RECMSG[lang]||RECMSG.en):t('chatPh')}
-async function stopRec(){const r=rec;if(!r)return;rec=null;micUI(false);
-  try{r.node.disconnect();r.src.disconnect()}catch(e){}
-  r.st.getTracks().forEach(x=>x.stop());const rate=r.ctx.sampleRate;try{r.ctx.close()}catch(e){}
-  const w=wavFrom(r.chunks,rate,16000);
-  if(r.chunks.length&&r.chunks.every(c=>c.every(v=>Math.abs(v)<0.001))){chatPush('sys',(SHORTMSG[lang]||SHORTMSG.en)+' [silent]');return}
-  if(w.samples<16000*0.6){chatPush('sys',SHORTMSG[lang]||SHORTMSG.en);return}
-  chatSend('',{mime:'audio/wav',b64:b64of(w.bytes)})}
+// if live recording fails inside the app, the next tap opens the phone's own recorder / audio file picker
+let useFile=false;
+const FILEMSG={fa:'ضبط مستقیم داخل اپ کار نکرد. دوباره 🎤 را بزن تا ضبط‌صوت یا فایل صوتی گوشی باز شود.',en:'In-app recording failed. Tap 🎤 again to use the phone recorder or an audio file.',ar:'فشل التسجيل داخل التطبيق. اضغط 🎤 مرة أخرى لاستخدام مسجل الهاتف أو ملف صوتي.'};
+const filePick=document.createElement('input');filePick.type='file';filePick.accept='audio/*';filePick.setAttribute('capture','');filePick.hidden=true;document.body.append(filePick);
+function micFail(why){useFile=true;chatPush('sys',(FILEMSG[lang]||FILEMSG.en)+' ['+why+']')}
+// converts any recording to 16 kHz mono WAV for Gemini
+async function toWav(blob){const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();
+  try{const ab=await blob.arrayBuffer(),au=await new Promise((ok,no)=>ctx.decodeAudioData(ab,ok,no));
+    return{...wavFrom([au.getChannelData(0)],au.sampleRate,16000),peak:au.getChannelData(0).reduce((m,v)=>Math.max(m,Math.abs(v)),0)}}
+  finally{ctx.close().catch(()=>{})}}
+async function sendBlob(blob,live){let w=null;
+  try{w=await toWav(blob)}catch(e){}
+  if(w){if(w.peak<0.001){if(live)micFail('silent');else chatPush('sys',SHORTMSG[lang]||SHORTMSG.en);return}
+    if(w.samples<16000*0.6){chatPush('sys',SHORTMSG[lang]||SHORTMSG.en);return}
+    chatSend('',{mime:'audio/wav',b64:b64of(w.bytes)});return}
+  // could not decode on this phone: send the original recording
+  if(!blob.size||blob.size>8e6){chatPush('sys',SHORTMSG[lang]||SHORTMSG.en);return}
+  chatSend('',{mime:(blob.type||'audio/mp4').split(';')[0],b64:b64of(new Uint8Array(await blob.arrayBuffer()))})}
+filePick.onchange=()=>{const f=filePick.files&&filePick.files[0];filePick.value='';if(f)sendBlob(f,false)};
+function stopRec(){const r=rec;if(!r)return;rec=null;micUI(false);try{r.mr.stop()}catch(e){r.st.getTracks().forEach(x=>x.stop())}}
 $('chatMic').onclick=async()=>{
   if(rec){stopRec();return}
   if(chat.busy||micBusy)return;
-  micBusy=true;let st=null,ctx=null;
-  try{const AC=window.AudioContext||window.webkitAudioContext;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!AC)throw new Error('unsupported');
-    // must be created before any await, otherwise iPhone keeps it suspended
-    ctx=new AC();ctx.resume().catch(()=>{});
-    st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
-    if(ctx.state!=='running')await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,1500))]);
-    if(ctx.state!=='running')throw new Error('audio '+ctx.state);
-    const src=ctx.createMediaStreamSource(st),node=ctx.createScriptProcessor(4096,1,1),mute=ctx.createGain(),chunks=[];mute.gain.value=0;
-    node.onaudioprocess=e=>{chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)))};
-    src.connect(node);node.connect(mute);mute.connect(ctx.destination);
-    rec={st,ctx,src,node,chunks};micUI(true);try{speechSynthesis.cancel()}catch(e){}
-    setTimeout(()=>{if(rec&&rec.chunks===chunks)stopRec()},60000)
-  }catch(e){rec=null;micUI(false);if(st)st.getTracks().forEach(x=>x.stop());if(ctx)ctx.close().catch(()=>{});
-    chatPush('sys',(MICMSG[lang]||MICMSG.en)+' ['+(e.name==='Error'?e.message:e.name)+']')}
+  if(useFile){filePick.click();return}
+  micBusy=true;let st=null;
+  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)throw new Error('unsupported');
+    st=await navigator.mediaDevices.getUserMedia({audio:true});
+    const mr=new MediaRecorder(st),parts=[];
+    mr.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+    mr.onstop=()=>{st.getTracks().forEach(x=>x.stop());sendBlob(new Blob(parts,{type:mr.mimeType}),true)};
+    mr.start(250);
+    rec={st,mr};micUI(true);try{speechSynthesis.cancel()}catch(e){}
+    setTimeout(()=>{if(rec&&rec.mr===mr)stopRec()},60000)
+  }catch(e){rec=null;micUI(false);if(st)st.getTracks().forEach(x=>x.stop());micFail(e.name==='Error'?e.message:e.name)}
   finally{micBusy=false}};
 $('chatClr').onclick=()=>{chat.log=[];chat.hist=[];try{speechSynthesis.cancel()}catch(e){}renderChat()};
 $('chatForm').onsubmit=e=>{e.preventDefault();const v=$('chatIn').value;$('chatIn').value='';chatSend(v)};
