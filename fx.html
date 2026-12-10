@@ -437,7 +437,8 @@ const filePick=document.createElement("input");filePick.type="file";filePick.acc
 filePick.onchange=()=>{const f=filePick.files&&filePick.files[0];filePick.value="";if(f)sendSound(f);};
 async function sendSound(blob){
   let w=null;try{w=await toWav(blob);}catch{}
-  if(w&&(w.peak<0.001||w.samples<16000*0.6)){say("صدایی ضبط نشد؛ دوباره 🎤 را بزن.");return;}
+  if(w&&w.peak<0.001){useFile=true;say("میکروفون داخل تلگرام صدای خالی داد. دوباره 🎤 را بزن تا ضبط‌صوت گوشی یا فایل صوتی باز شود.");return;}
+  if(w&&w.samples<16000*0.6){say("صدا خیلی کوتاه بود؛ کمی بیشتر حرف بزن.");return;}
   if(w)return ask("",{mime:"audio/wav",b64:b64of(w.bytes)});
   if(!blob.size||blob.size>8e6){say("فایل صدا خالی یا خیلی بزرگ است.");return;}
   ask("",{mime:(blob.type||"audio/mp4").split(";")[0],b64:b64of(new Uint8Array(await blob.arrayBuffer()))});
