@@ -368,12 +368,13 @@ let chatBusy=false;
 async function ask(text,sound){
   const q=sound?"🎤 پیام صوتی":(text||$("msg").value.trim());if(!q||chatBusy)return;
   const key=store.get("gk","");
-  say(q,true);if(!sound)$("msg").value="";
+  const mine=say(q,true);if(!sound)$("msg").value="";
+  if(sound){const p=document.createElement("audio");p.controls=true;p.src=`data:${sound.mime};base64,${sound.b64}`;p.style.cssText="display:block;width:100%;margin-top:6px";mine.appendChild(p);}
   if(!key){say("اول در ⚙️ تنظیمات کلید Gemini را وارد و ذخیره کن.");return;}
   chatBusy=true;const out=say("...");
   const info={symbol:$("sym").value,timeframe:$("tf").value,price:candles.at(-1)?.close??null,signal:$("signal").innerText,marketPrices:priceInfo};
-  const system="تو دستیار معامله‌گری داخل یک مینی‌اپ هستی. کوتاه و به زبان کاربر جواب بده. عدد قیمت را فقط از داده‌ی زیر بگو و از خودت نساز. سود را تضمین نکن.\n"+JSON.stringify(info);
-  const parts=sound?[{text:"این پیام صوتی کاربر است؛ گوش کن و جواب بده."},{inlineData:{mimeType:sound.mime,data:sound.b64}}]:[{text:q}];
+  const system="تو دستیار معامله‌گری داخل یک مینی‌اپ هستی. کوتاه و به زبان کاربر جواب بده. عدد قیمت را فقط از داده‌ی زیر بگو و از خودت نساز. سود را تضمین نکن. فقط به همان چیزی که کاربر پرسیده جواب بده؛ قیمت و سیگنال را فقط وقتی بگو که خودش پرسیده باشد.\n"+JSON.stringify(info);
+  const parts=sound?[{text:"این پیام صوتی کاربر است. خط اول را دقیقاً این‌طور بنویس: «شنیدم: » و بعد عین حرف‌های کاربر. از خط بعد به همان حرف‌ها جواب بده. اگر گفتار واضحی نشنیدی فقط بنویس NOSPEECH و هیچ حدسی نزن."},{inlineData:{mimeType:sound.mime,data:sound.b64}}]:[{text:q}];
   const contents=[...history,{role:"user",parts}];
   const chatId=chatNo;
   let error="";
@@ -385,9 +386,15 @@ async function ask(text,sound){
       if(!r.ok)throw new Error(j.error?.message||r.status);
       const a=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");
       if(!a)throw new Error("پاسخ خالی");
-      out.textContent="🤖 "+a;error="";
+      let heard=q,reply=a;
+      if(sound){
+        if(a.includes("NOSPEECH")){out.textContent="🤖 صدای واضحی نشنیدم. دکمه‌ی پخش بالا را بزن و ببین صدایت ضبط شده یا نه.";error="";break;}
+        const m=a.match(/^\s*«?شنیدم\s*[::]\s*(.*?)»?\s*(?:\n|$)([\s\S]*)/);
+        if(m){heard=m[1];reply=m[2].trim()||a;if(chatId===chatNo)mine.firstChild.textContent="👤 🎤 "+heard;}
+      }
+      out.textContent="🤖 "+reply;error="";
       if(chatId!==chatNo)break; // چت وسط کار پاک شده
-      history.push({role:"user",parts:[{text:q}]},{role:"model",parts:[{text:a}]});history.splice(0,history.length-10);
+      history.push({role:"user",parts:[{text:heard}]},{role:"model",parts:[{text:reply}]});history.splice(0,history.length-10);
       break;
     }catch(e){error=e.message;}
   }
@@ -429,7 +436,8 @@ function b64of(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromChar
 // converts any recording to 16 kHz mono WAV for Gemini
 async function toWav(blob){const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();
   try{const ab=await blob.arrayBuffer(),au=await new Promise((ok,no)=>ctx.decodeAudioData(ab,ok,no));
-    return{...wavFrom([au.getChannelData(0)],au.sampleRate,16000),peak:au.getChannelData(0).reduce((m,v)=>Math.max(m,Math.abs(v)),0)}}
+    const d=au.getChannelData(0),peak=d.reduce((m,v)=>Math.max(m,Math.abs(v)),0),gain=peak>0?Math.max(1,Math.min(20,0.9/peak)):1;
+    return{...wavFrom([d.map(v=>v*gain)],au.sampleRate,16000),peak}}
   finally{ctx.close().catch(()=>{})}}
 let rec=null,useFile=false,micBusy=false,chatNo=0;
 function clearChat(){chatNo++;history.length=0;$("chat").innerHTML="";}
