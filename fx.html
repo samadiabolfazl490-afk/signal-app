@@ -12,7 +12,11 @@ body[data-theme=charcoal]{--app:#101113;--card:#181a1d;--card2:#22252a;--nav:#12
 body[data-theme=light]{--app:#f3f4f6;--card:#fff;--card2:#e9ecf0;--nav:#fff;--text:#111827;--muted:#4b5563;--border:#d1d5db}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;padding-bottom:76px;background:var(--app);color:var(--text);font-family:Vazirmatn,system-ui,sans-serif;overflow-x:hidden}
-.top{position:sticky;top:0;z-index:30;background:var(--nav);border-bottom:1px solid var(--border);padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
+.top{position:sticky;top:0;z-index:30;background:var(--nav);border-bottom:1px solid var(--border);padding:10px 12px 0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.ticker{direction:ltr;overflow:hidden;white-space:nowrap;height:28px;line-height:28px;font-size:12px;margin:8px -12px 0;width:calc(100% + 24px);border-top:1px solid var(--border)}
+.track{display:inline-block;animation:slide 30s linear infinite}
+.track span{direction:rtl;unicode-bidi:isolate;display:inline-block;padding:0 14px}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .brand{font-weight:800;color:var(--accent)}
 .tab{padding:12px;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px}
@@ -37,7 +41,8 @@ select,input{width:100%;background:var(--card2);color:var(--text);border:1px sol
 </head>
 <body data-theme="dark">
 <div class="top"><span class="brand">FXSessionPulse</span>
-<span><button class="pill" onclick="toggleLang()">EN / FA</button> <button class="pill" onclick="load()">↻</button></span></div>
+<span><button class="pill" onclick="toggleLang()">EN / FA</button> <button class="pill" onclick="load()">↻</button></span>
+<div class="ticker"><div class="track" id="prices"></div></div></div>
 
 <div class="tab" id="t-signal">
   <div class="card"><div class="title"><span data-en="Trading Sessions">سشن‌های معاملاتی</span><span>🕒</span></div><div id="sessions" class="muted"></div></div>
@@ -60,8 +65,7 @@ select,input{width:100%;background:var(--card2);color:var(--text);border:1px sol
     <div class="title"><span data-en="Strategy & Signal">استراتژی و سیگنال</span></div>
     <div class="grid">
       <select id="strat" onchange="changeStrategy()">
-        <option value="TREND_EMA">Trend + EMA</option><option value="OB_FVG">OB + FVG</option>
-        <option value="QM">QM (Quasimodo)</option><option value="SP2L">SP2L</option>
+        <option value="SP2L">پورصمدی (SP2L)</option><option value="QM">QM (Quasimodo)</option>
       </select>
       <button class="btn" onclick="analyze()" data-en="Analyze">تحلیل کن</button>
     </div>
@@ -99,8 +103,8 @@ select,input{width:100%;background:var(--card2);color:var(--text);border:1px sol
 </div></div>
 
 <div class="tab hide" id="t-ai"><div class="card">
-  <div class="title"><span data-en="Quick Assistant">دستیار ساده</span><button class="pill" onclick="voice()">🎤</button></div>
-  <div class="muted">این دستیار هوش مصنوعی واقعی نیست؛ وضعیت فعلی چارت را گزارش می‌دهد.</div>
+  <div class="title"><span data-en="AI Chat">چت هوش مصنوعی</span><button class="pill" onclick="voice()">🎤</button></div>
+  <div class="muted">برای چت، کلید رایگان Gemini را در ⚙️ تنظیمات وارد کن. پاسخ‌ها ممکن است اشتباه باشند.</div>
   <div id="chat"></div>
   <div style="display:flex;gap:8px;margin-top:8px"><input id="msg" placeholder="بپرس..." onkeydown="if(event.key==='Enter')ask()"><button class="pill" onclick="ask()">➤</button></div>
 </div></div>
@@ -113,6 +117,9 @@ select,input{width:100%;background:var(--card2);color:var(--text);border:1px sol
   <div class="muted">کلید Twelve Data (لازم است؛ رایگان از twelvedata.com)</div>
   <input id="key" placeholder="API Key" autocomplete="off">
   <button class="btn" style="margin-top:8px" onclick="saveKey()" data-en="Save">ذخیره</button>
+  <div class="muted" style="margin-top:12px">کلید Gemini برای چت (رایگان از aistudio.google.com)</div>
+  <input id="gkey" placeholder="Gemini API Key" autocomplete="off">
+  <button class="btn" style="margin-top:8px" onclick="store.set('gk',$('gkey').value.trim());this.textContent='✅ ذخیره شد'">ذخیره کلید چت</button>
 </div></div>
 
 <nav class="nav">
@@ -136,25 +143,6 @@ function atr(c,p=14){let s=0,n=0;for(let i=Math.max(1,c.length-p);i<c.length;i++
   s+=Math.max(c[i].high-c[i].low,Math.abs(c[i].high-c[i-1].close),Math.abs(c[i].low-c[i-1].close));n++;}return n?s/n:0;}
 // آینه کردن کندل‌ها: قوانین فروش همان قوانین خرید روی چارت وارونه است
 function mirror(c){return c.map(x=>({time:x.time,open:-x.open,high:-x.low,low:-x.high,close:-x.close}));}
-
-function buyTrend(c){const i=c.length-1,cl=c.map(x=>x.close);
-  const a=emaArr(cl,20),b=emaArr(cl,50),t=emaArr(cl,200),r=rsiArr(cl);
-  const rsiOk=r[i]!==null;
-  // در حالت آینه RSI برابر 100 منهای RSI اصلی است، پس فیلتر متقارن می‌ماند
-  if(rsiOk&&a[i-1]<=b[i-1]&&a[i]>b[i]&&cl[i]>t[i]&&r[i]<70)
-    return {sl:Math.min(...c.slice(-10).map(x=>x.low))-0.2*atr(c),reason:"کراس EMA20/50 هم‌جهت با EMA200"};
-  return null;}
-
-function buyObFvg(c){const i=c.length-1;
-  for(let k=i-2;k>=Math.max(2,i-30);k--){
-    if(!(c[k-1].high<c[k+1].low&&c[k].close>c[k].open))continue;
-    let ob=null;for(let j=k-1;j>=Math.max(0,k-3);j--)if(c[j].close<c[j].open){ob=c[j];break;}
-    if(!ob)continue;
-    let used=false;for(let m=k+2;m<i;m++)if(c[m].low<=ob.high){used=true;break;}
-    if(!used&&c[i].low<=ob.high&&c[i].close>ob.low&&c[i].close>c[i].open)
-      return {sl:ob.low-0.2*atr(c),reason:"اولین برگشت به OB دارای FVG"};
-  }
-  return null;}
 
 function pivots(c,n=2){const out=[];
   for(let i=n;i<c.length-n;i++){let h=true,l=true;
@@ -192,7 +180,7 @@ function buySP2L(c){const i=c.length-1,A=atr(c);
   }
   return null;}
 
-const STRATS={TREND_EMA:buyTrend,OB_FVG:buyObFvg,QM:buyQM,SP2L:buySP2L};
+const STRATS={QM:buyQM,SP2L:buySP2L};
 
 function findSignal(c,strategy){
   if(c.length<60)return null;
@@ -311,7 +299,7 @@ function notify(text){
   try{tg.HapticFeedback.notificationOccurred("success");}catch{}
   try{tg.showAlert("🔔 سیگنال: "+text);}catch{alert("🔔 سیگنال: "+text);}
 }
-function paintAlert(){$("alertBox").textContent=alertOn?"🔔 هشدار روشن است (برای تست صدا خاموش و روشن کن)":"🔕 هشدار خاموش است";}
+function paintAlert(){$("alertBox").textContent=alertOn?"🔔 هشدار روشن است":"🔕 هشدار خاموش است";}
 function toggleAlert(){alertOn=!alertOn;store.set("fx_alert",alertOn?"1":"0");paintAlert();if(alertOn)beep();}
 function changeStrategy(){analyze();}
 
@@ -374,12 +362,59 @@ function calcLot(){
   $("lot").innerHTML=lot<0.01?"با این ریسک حتی 0.01 لات هم زیاد است.":`مبلغ ریسک: <b>$${money.toFixed(2)}</b> | حجم: <b>${lot.toFixed(2)} لات</b>`;
 }
 
-function say(t,me){const d=document.createElement("div");d.className="row";d.textContent=(me?"👤 ":"🤖 ")+t;$("chat").appendChild(d);}
-function ask(text){
-  const q=text||$("msg").value.trim();if(!q)return;
+function say(t,me){const d=document.createElement("div");d.className="row";d.style.whiteSpace="pre-wrap";d.dir="auto";d.textContent=(me?"👤 ":"🤖 ")+t;$("chat").appendChild(d);d.scrollIntoView({block:"nearest"});return d;}
+const MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite"],history=[];
+let chatBusy=false;
+async function ask(text){
+  const q=text||$("msg").value.trim();if(!q||chatBusy)return;
+  const key=store.get("gk","");
   say(q,true);$("msg").value="";
-  say(candles.length?`${$("sym").value} ${$("tf").value} — ${$("signal").innerText.replace(/\n/g," | ")}`:"داده زنده ندارم.");
+  if(!key){say("اول در ⚙️ تنظیمات کلید Gemini را وارد و ذخیره کن.");return;}
+  chatBusy=true;const out=say("...");
+  const info={symbol:$("sym").value,timeframe:$("tf").value,price:candles.at(-1)?.close??null,signal:$("signal").innerText,marketPrices:priceInfo};
+  const system="تو دستیار معامله‌گری داخل یک مینی‌اپ هستی. کوتاه و به زبان کاربر جواب بده. عدد قیمت را فقط از داده‌ی زیر بگو و از خودت نساز. سود را تضمین نکن.\n"+JSON.stringify(info);
+  const contents=[...history,{role:"user",parts:[{text:q}]}];
+  let error="";
+  for(const model of MODELS){
+    try{
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+        body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents})});
+      const j=await r.json();
+      if(!r.ok)throw new Error(j.error?.message||r.status);
+      const a=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");
+      if(!a)throw new Error("پاسخ خالی");
+      out.textContent="🤖 "+a;error="";
+      history.push({role:"user",parts:[{text:q}]},{role:"model",parts:[{text:a}]});history.splice(0,history.length-10);
+      break;
+    }catch(e){error=e.message;}
+  }
+  if(error)out.textContent="🤖 جواب نیامد: "+error;
+  chatBusy=false;
 }
+
+// قیمت‌ها از tgju (ریالی‌ها به تومان تبدیل می‌شوند)
+const PX=[["دلار آزاد","price_dollar_rl",true],["تتر","crypto-tether-irr",true],["یورو","price_eur",true],["طلای ۱۸ عیار (گرم)","geram18",true],["سکه امامی","sekee",true],["انس جهانی طلا","ons",false]];
+const num=x=>Number(String(x).replace(/<[^>]*>/g,"").replace(/,/g,""));
+async function tgju(sym){
+  const get=async t=>(await (await fetch(`https://api.tgju.org/v1/market/indicator/${t}/${sym}?lang=fa&start=0&length=1`)).json()).data?.[0];
+  let row=await get("today-table-data");
+  if(row&&num(row[0])>0)return{v:num(row[0]),old:false};
+  row=await get("summary-table-data");
+  if(row&&num(row[3])>0)return{v:num(row[3]),old:true};
+  throw new Error("no data");
+}
+let priceInfo="";
+async function loadPrices(){
+  const items=await Promise.all(PX.map(async([name,sym,rial])=>{
+    let val="--";
+    try{const r=await tgju(sym);
+      val=(rial?Math.round(r.v/10).toLocaleString("en-US")+" تومان":"$"+r.v.toLocaleString("en-US"))+(r.old?" (پایانی)":"");}catch{}
+    return[name,val];}));
+  priceInfo=items.map(x=>x.join(": ")).join(" | ");
+  const html=items.map(([n,v])=>`<span>${n}: <b>${v}</b></span>`).join("");
+  $("prices").innerHTML=html+html; // دو بار، تا حرکت نوار بدون پرش تکرار شود
+}
+
 function voice(){
   const R=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!R){say("اینجا تشخیص صدا پشتیبانی نمی‌شود؛ تایپ کن.");return;}
@@ -405,6 +440,8 @@ function tab(name,btn){
 for(const id of ["sym","calcSym"])$(id).innerHTML=Object.entries(SYMBOLS).map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join("");
 document.body.dataset.theme=store.get("fx_theme","dark");
 $("key").value=store.get("td_api_key","");
+$("gkey").value=store.get("gk","");
+loadPrices();setInterval(loadPrices,60000);
 paintAlert();sessions();setInterval(sessions,30000);renderJournal();calcHint();calcLot();calendar();load();
 </script>
 </body>
