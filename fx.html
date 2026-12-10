@@ -60,6 +60,7 @@ select,input{width:100%;background:var(--card2);color:var(--text);border:1px sol
     <div id="rsiBox" style="height:92px;margin-top:6px"></div>
     <div class="muted">EMA 20 🟧 · 50 🟩 · 100 🟪 · 200 🟥</div>
     <div id="zones" class="muted"></div>
+    <button class="pill" onclick="aiClear()" style="margin-top:6px">🧹 پاک کردن رسم‌های هوش مصنوعی</button>
   </div>
   <div class="card">
     <div class="title"><span data-en="Strategy & Signal">استراتژی و سیگنال</span></div>
@@ -114,7 +115,7 @@ select,input{width:100%;background:var(--card2);color:var(--text);border:1px sol
   <div style="display:flex;gap:8px;margin-bottom:12px">
     <button class="pill" onclick="setTheme('dark')">تیره</button><button class="pill" onclick="setTheme('charcoal')">مشکی</button><button class="pill" onclick="setTheme('light')">سفید</button>
   </div>
-  <div class="muted">کلید Twelve Data (لازم است؛ رایگان از twelvedata.com)</div>
+  <div class="muted">کلید Twelve Data (اختیاری؛ برای شاخص‌ها و جفت‌ارزهای بیشتر. رایگان از twelvedata.com)</div>
   <input id="key" placeholder="API Key" autocomplete="off">
   <button class="btn" style="margin-top:8px" onclick="saveKey()" data-en="Save">ذخیره</button>
   <div class="muted" style="margin-top:12px">کلید Gemini برای چت (رایگان از aistudio.google.com)</div>
@@ -224,7 +225,7 @@ function initCharts(){
   cs=chart.addCandlestickSeries({upColor:"#22c55e",downColor:"#ef4444",borderVisible:false,wickUpColor:"#22c55e",wickDownColor:"#ef4444"});
   emaS=["#f59e0b","#10b981","#a855f7","#ef4444"].map(color=>chart.addLineSeries({color,lineWidth:1,priceLineVisible:false,lastValueVisible:false}));
   rsiS=rsiC.addLineSeries({color:"#f5c518",lineWidth:2});
-  priceLines=[];
+  priceLines=[];AIDRAW.items=[];AIDRAW.mk=[];AIDRAW.key="";
 }
 
 async function api(path){
@@ -236,13 +237,24 @@ async function api(path){
   return d;
 }
 
+const FREE={"XAU/USD":"PAXGUSDT","EUR/USD":"EURUSDT","GBP/USD":"GBPUSDT","AUD/USD":"AUDUSDT"},FREEI={"1min":"1m","5min":"5m","15min":"15m","30min":"30m","1h":"1h","4h":"4h","1day":"1d"};
 async function load(){
   const sym=$("sym").value,tf=$("tf").value,id=++reqId;
   $("status").textContent="در حال دریافت...";
   try{
+    if(id!==reqId)return;
+    if(!store.get("td_api_key","")){
+      const bs=FREE[sym],bi=FREEI[tf];
+      if(!bs)throw new Error("برای این نماد کلید Twelve Data لازم است. طلا، یورو، پوند و دلار استرالیا بدون کلید کار می‌کنند.");
+      const r=await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${bs}&interval=${bi}&limit=400`);
+      if(!r.ok)throw new Error("دریافت قیمت زنده ممکن نشد؛ دوباره امتحان کن.");
+      const k=await r.json();
+      candles=k.map(x=>({time:Math.floor(x[0]/1000),open:+x[1],high:+x[2],low:+x[3],close:+x[4]}));
+    }else{
     const d=await api(`time_series?symbol=${encodeURIComponent(sym)}&interval=${tf}&outputsize=400&timezone=UTC`);
     if(id!==reqId)return;
-    candles=parseCandles(d.values);
+    candles=parseCandles(d.values);}
+    if(id!==reqId)return;
     const last=candles.at(-1),prev=candles.at(-2),dg=digits(sym),pct=(last.close/prev.close-1)*100;
     $("price").innerHTML=`${last.close.toFixed(dg)} <span class="${pct>=0?"up":"down"}" style="font-size:12px">${pct.toFixed(2)}%</span>`;
     $("status").textContent=`${SYMBOLS[sym]} · آخرین کندل: ${new Date(last.time*1000).toLocaleString("fa-IR")}`;
@@ -263,6 +275,7 @@ function draw(sym){
   cs.setData(candles);
   [20,50,100,200].forEach((p,i)=>emaS[i].setData(line(emaArr(cl,p))));
   rsiS.setData(line(rsiArr(cl)));
+  if(AIDRAW.key&&AIDRAW.key!==$("sym").value+"|"+$("tf").value)aiClear();
   priceLines.forEach(l=>cs.removePriceLine(l));priceLines=[];
   // آخرین FVG که هنوز کامل پر نشده
   const c=closedOnly(candles,$("tf").value);let found="";
@@ -307,7 +320,7 @@ function changeStrategy(){analyze();}
 let lastBar=0;
 setInterval(()=>{
   const bar=Math.floor((Date.now()/1000-8)/Math.min(STEP[$("tf").value],3600));
-  if(lastBar&&bar!==lastBar&&store.get("td_api_key",""))load();
+  if(lastBar&&bar!==lastBar&&(store.get("td_api_key","")||FREE[$("sym").value]))load();
   lastBar=bar;
 },5000);
 
@@ -334,71 +347,126 @@ function sessions(){
     return `${name}: ${open?"🟢 باز":"⚪ بسته"}`;}).join(" · ");
 }
 
+let newsEvents=[];
 async function calendar(){
-  try{
-    const items=await (await fetch("https://nfs.faireconomy.media/ff_calendar_thisweek.json")).json();
-    const list=items.filter(x=>x.impact==="High"&&["USD","EUR","GBP","JPY"].includes(x.country)&&Date.parse(x.date)>Date.now()).slice(0,5);
-    $("calendar").innerHTML=list.map(e=>`<div class="row"><b>🔴 ${esc(e.country)} · ${esc(e.title)}</b><span>${new Date(e.date).toLocaleString("fa-IR")}</span></div>`).join("")||"خبر مهم دیگری برای این هفته نیست.";
-  }catch{$("calendar").textContent="تقویم در دسترس نیست؛ از سایت ForexFactory چک کن.";}
+  const box=$("calendar");let items=null;
+  for(const u of["news.json?h="+Math.floor(Date.now()/36e5),"https://nfs.faireconomy.media/ff_calendar_thisweek.json"]){
+    try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);
+      const r=await fetch(u,{signal:ctl.signal});clearTimeout(t);if(!r.ok)continue;
+      const j=await r.json(),a=Array.isArray(j)?j:j&&j.events;
+      if(Array.isArray(a)&&a.length){items=a;break}}catch{}}
+  if(!items){box.textContent="تقویم در دسترس نیست؛ چند دقیقه بعد دوباره باز کن یا از سایت ForexFactory ببین.";return}
+  const CUR=["USD","EUR","GBP","JPY","AUD","CAD","CHF","NZD"];
+  newsEvents=items.filter(x=>x&&x.impact==="High"&&CUR.includes(x.country)&&Number.isFinite(Date.parse(x.date))).map(x=>({t:Date.parse(x.date),c:x.country,title:String(x.title||""),f:x.forecast||"",p:x.previous||""})).sort((a,b)=>a.t-b.t);
+  const now=Date.now(),next=newsEvents.filter(e=>e.t>now).slice(0,6),past=newsEvents.filter(e=>e.t<=now&&now-e.t<6*36e5).slice(-2);
+  const row=(e,old)=>`<div class="row"${old?' style="opacity:.55"':''}><b>🔴 ${esc(e.c)} · ${esc(e.title)}</b><span>${new Date(e.t).toLocaleString("fa-IR",{weekday:"short",hour:"2-digit",minute:"2-digit"})}${e.f?` · پیش‌بینی ${esc(e.f)}`:""}</span></div>`;
+  box.innerHTML=past.map(e=>row(e,true)).join("")+next.map(e=>row(e,false)).join("")||"خبر مهم دیگری برای این هفته نیست.";
 }
-
-function journalList(){try{return JSON.parse(store.get("fx_journal","[]"))}catch{return[]}}
-function renderJournal(){$("journal").innerHTML=journalList().map(i=>`<div class="row"><div><b>${esc(i.pair)}</b> (${esc(i.resVal)})<div class="muted">${esc(i.note)}</div></div><span class="muted">${esc(i.time)}</span></div>`).join("")||`<div class="muted">هنوز معامله‌ای ثبت نشده.</div>`;}
-function addJournal(){const l=journalList();l.unshift({pair:$("jPair").value||$("sym").value,resVal:$("jRes").value||"—",note:$("jNote").value,time:new Date().toLocaleString("fa-IR")});store.set("fx_journal",JSON.stringify(l));$("jRes").value=$("jNote").value="";renderJournal();}
-
-function calcHint(){
-  const s=$("calcSym").value,idx=["SPY","QQQ","DIA"].includes(s);
-  let v=10,label="حد ضرر (پیپ)";
-  if(s==="XAU/USD")label="حد ضرر (پیپ؛ هر پیپ = 0.1 دلار حرکت طلا)";
-  if(idx){v=1;label="حد ضرر (پوینت روی CFD بروکر، نه ETF)";}
-  if(s==="USD/JPY")v=6.5;
-  if(s==="USD/CHF")v=12.5;
-  $("pv").value=v;$("slLabel").textContent=label;
-}
-function calcLot(){
-  const money=$("bal").value*$("risk").value/100,den=$("sl").value*$("pv").value;
-  if(!(den>0&&money>0)){$("lot").textContent="عددها را درست وارد کن.";return;}
-  const lot=Math.floor(money/den*100+1e-9)/100;
-  $("lot").innerHTML=lot<0.01?"با این ریسک حتی 0.01 لات هم زیاد است.":`مبلغ ریسک: <b>$${money.toFixed(2)}</b> | حجم: <b>${lot.toFixed(2)} لات</b>`;
-}
-
-function say(t,me){const d=document.createElement("div");d.className="row";d.style.whiteSpace="pre-wrap";d.dir="auto";d.textContent=(me?"👤 ":"🤖 ")+t;$("chat").appendChild(d);d.scrollIntoView({block:"nearest"});return d;}
 const MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite"],history=[];
+// ---------- chart tools the AI can draw ----------
+const AIDRAW={key:"",items:[],mk:[]};
+const COLORS={red:"#ef4444",green:"#22c55e",blue:"#3b82f6",yellow:"#facc15",orange:"#f59e0b",white:"#f3f4f6",purple:"#a855f7",gray:"#9ca3af"};
+function aiClear(){for(const it of AIDRAW.items){try{it.kind==="ls"?chart.removeSeries(it.h):cs.removePriceLine(it.h)}catch{}}
+  AIDRAW.items=[];AIDRAW.mk=[];try{cs.setMarkers([])}catch{}}
+function aiCtx(){
+  const tf=$("tf").value,sym=$("sym").value,dg=digits(sym),n=candles.length;if(n<30)return null;
+  const N=Math.min(n,100),start=n-N,cl=candles.map(c=>c.close),rd=v=>v==null||!Number.isFinite(v)?null:+(+v).toFixed(dg);
+  const ema=p=>rd(emaArr(cl,p)[n-1]),rs=rsiArr(cl)[n-1],closed=closedOnly(candles,tf),w=closed.slice(-N);
+  const off=candles.length-closed.length>0?0:0,pv=pivots(w).slice(-12).map(x=>({i:x.i+(closed.length-w.length)-start,type:x.type==="H"?"high":"low",p:rd(x.price)})).filter(x=>x.i>=0);
+  return{N,start,tf,sym,info:{symbol:sym,timeframe:tf,nowUTC:new Date().toISOString(),price:rd(cl[n-1]),atr:rd(atr(closed)),ema:{20:ema(20),50:ema(50),100:ema(100),200:ema(200)},rsi14:rd(rs),
+    signal:$("signal").innerText.slice(0,300),sessions:$("sessions").innerText,windowCandles:N,candles:candles.slice(start).map((c,j)=>[j,rd(c.open),rd(c.high),rd(c.low),rd(c.close)]),swings:pv,
+    news:newsEvents.filter(e=>e.t>Date.now()-6*36e5).slice(0,8).map(e=>({time:new Date(e.t).toISOString(),cur:e.c,title:e.title,forecast:e.f,previous:e.p})),
+    journal:journalList().slice(0,15).map(j=>({pair:j.pair,result:j.resVal,note:j.note,time:j.time})),marketPrices:priceInfo}}}
+function aiApply(ops,cx){
+  const rep={added:0,removed:0,skipped:0};if(!Array.isArray(ops)||!chart||!cs)return rep;
+  const key=$("sym").value+"|"+$("tf").value;if(AIDRAW.key&&AIDRAW.key!==key)aiClear();AIDRAW.key=key;
+  const n=candles.length,{start,N}=cx,last=candles[n-1],step=STEP[$("tf").value],sl=candles.slice(start),lo=Math.min(...sl.map(c=>c.low)),hi=Math.max(...sl.map(c=>c.high)),pad=(hi-lo)*3||1;
+  const okP=p=>Number.isFinite(p)&&p>=lo-pad&&p<=hi+pad;
+  const tm=j=>{j=Math.round(+j);if(!(j>=0&&j<=N-1+80))return null;return j<=N-1?candles[start+j].time:last.time+(j-(N-1))*step};
+  const col=c=>COLORS[String(c||"").toLowerCase()]||(/^#[0-9a-f]{6}$/i.test(c||"")?c:"#f59e0b");
+  const pl=(price,color,title,style,w)=>{const h=cs.createPriceLine({price,color,lineStyle:style,lineWidth:w,title:String(title||"").slice(0,24)});AIDRAW.items.push({kind:"pl",h,label:String(title||"")})};
+  for(const o of ops.slice(0,30)){
+    try{
+      if(!o||typeof o!=="object"){rep.skipped++;continue}
+      if(o.op==="clear"){const c=AIDRAW.items.length;aiClear();rep.removed+=c;continue}
+      if(o.op==="remove"){
+        const m=o.last?AIDRAW.items.slice(-1):AIDRAW.items.filter(it=>o.label&&it.label.includes(String(o.label)));
+        for(const it of m){try{it.kind==="ls"?chart.removeSeries(it.h):cs.removePriceLine(it.h)}catch{}AIDRAW.items=AIDRAW.items.filter(x=>x!==it);rep.removed++}
+        if(o.label&&!o.last){const b=AIDRAW.mk.length;AIDRAW.mk=AIDRAW.mk.filter(x=>!(x.text||"").includes(String(o.label)));if(AIDRAW.mk.length!==b){cs.setMarkers(AIDRAW.mk);rep.removed++}}
+        continue}
+      if(o.op==="hline"){const p=+o.p;if(!okP(p)){rep.skipped++;continue}pl(p,col(o.color),o.label,o.dash==="solid"?0:2,+o.w===2?2:1);rep.added++;continue}
+      if(o.op==="zone"){const a=+o.lo,b=+o.hi;if(!okP(a)||!okP(b)){rep.skipped++;continue}const c=col(o.color);pl(Math.min(a,b),c,(o.label||"")+" ↓",2,1);pl(Math.max(a,b),c,(o.label||"")+" ↑",2,1);rep.added++;continue}
+      if(o.op==="trend"){const A=o.a||{},B=o.b||{},ta=tm(A.i),tb=tm(B.i),pa=+A.p,pb=+B.p;if(ta==null||tb==null||ta===tb||!okP(pa)||!okP(pb)){rep.skipped++;continue}
+        const pts=[{time:ta,value:pa},{time:tb,value:pb}].sort((x,y)=>x.time-y.time),ls=chart.addLineSeries({color:col(o.color),lineWidth:2,lineStyle:o.dash==="dash"?2:0,priceLineVisible:false,lastValueVisible:false,title:String(o.label||"").slice(0,20)});
+        ls.setData(pts);AIDRAW.items.push({kind:"ls",h:ls,label:String(o.label||"")});rep.added++;continue}
+      if(o.op==="fib"){const A=o.a||{},B=o.b||{},pa=+A.p,pb=+B.p;if(!okP(pa)||!okP(pb)||pa===pb){rep.skipped++;continue}
+        for(const f of[0,.382,.5,.618,.786,1])pl(pb+(pa-pb)*f,col(o.color||"yellow"),"Fib "+f,2,1);rep.added++;continue}
+      if(o.op==="marker"){const t=tm(o.i),j=Math.round(+o.i);if(t==null||j>N-1){rep.skipped++;continue}
+        AIDRAW.mk.push({time:t,position:o.pos==="below"?"belowBar":"aboveBar",shape:["arrowUp","arrowDown","circle"].includes(o.shape)?o.shape:"circle",color:col(o.color),text:String(o.text||"").slice(0,16)});
+        AIDRAW.mk.sort((x,y)=>x.time-y.time);cs.setMarkers(AIDRAW.mk);rep.added++;continue}
+      rep.skipped++;
+    }catch{rep.skipped++}}
+  return rep}
+function aiSystem(cx){return`You are the trading assistant inside a small forex/gold mini app. Answer ONLY with one JSON object {"reply":"...","ops":[...]}; if the user message is audio, also add "heard":"<exact transcript>" (use "" if you could not hear clear speech). No markdown, no code fences.
+"reply": 1-3 short conversational sentences in the user's language (Persian by default), read from the data only. Never invent numbers or promise profit. Answer only what was asked; mention price or signal only if asked.
+You DO have data: "chart" below holds the last candles ([i,open,high,low,close], i=0 oldest, windowCandles-1 newest), indicators, swing points, upcoming high-impact news, the user's journal entries and market prices. Never say you have no data unless "chart" is null; then tell the user to open the Signal tab with a Twelve Data key set so the chart loads.
+Drawing ops (use when the user asks to draw/show/mark anything; prices MUST come from the data: candles, swings, ema, price, atr; i may go up to windowCandles-1+80 to project into the future):
+{"op":"hline","p":price,"color":"red|green|blue|yellow|orange|white|purple","label":"short","dash":"dash|solid","w":1|2}
+{"op":"zone","lo":price,"hi":price,"color":"...","label":"short"}   (support/resistance zone, order block, FVG)
+{"op":"trend","a":{"i":n,"p":price},"b":{"i":n,"p":price},"color":"...","label":"short","dash":"solid|dash"}   (trend line, channel side, any line between two points)
+{"op":"fib","a":{"i":n,"p":price},"b":{"i":n,"p":price}}   (retracement levels between a swing and the opposite swing)
+{"op":"marker","i":n,"pos":"above|below","shape":"arrowUp|arrowDown|circle","text":"short","color":"..."}   (only on existing candles)
+{"op":"remove","label":"text"} | {"op":"remove","last":true} | {"op":"clear"}   (only when the user asks to remove)
+At most 30 ops. If something cannot be drawn from the data, say so in reply and return "ops":[]. For news questions use "news"; for journal questions use "journal".
+chart=${JSON.stringify(cx?cx.info:null)}`}
 let chatBusy=false;
+async function gcall(model,key,body,ms){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms);
+  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body),signal:ctl.signal});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));
+    return(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("")}
+  finally{clearTimeout(t)}}
+function parseAi(a){let t=String(a).trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();
+  try{const o=JSON.parse(t);if(o&&typeof o==="object")return o}catch{}
+  const m=t.match(/\{[\s\S]*\}/);if(m)try{const o=JSON.parse(m[0]);if(o&&typeof o==="object")return o}catch{}
+  return{reply:t,ops:[]}}
 async function ask(text,sound){
   const q=sound?"🎤 پیام صوتی":(text||$("msg").value.trim());if(!q||chatBusy)return;
   const key=store.get("gk","");
   const mine=say(q,true);if(!sound)$("msg").value="";
   if(sound){const p=document.createElement("audio");p.controls=true;p.src=`data:${sound.mime};base64,${sound.b64}`;p.style.cssText="display:block;width:100%;margin-top:6px";mine.appendChild(p);}
   if(!key){say("اول در ⚙️ تنظیمات کلید Gemini را وارد و ذخیره کن.");return;}
-  chatBusy=true;const out=say("...");
-  const info={symbol:$("sym").value,timeframe:$("tf").value,price:candles.at(-1)?.close??null,signal:$("signal").innerText,marketPrices:priceInfo};
-  const system="تو دستیار معامله‌گری داخل یک مینی‌اپ هستی. کوتاه و به زبان کاربر جواب بده. عدد قیمت را فقط از داده‌ی زیر بگو و از خودت نساز. سود را تضمین نکن. فقط به همان چیزی که کاربر پرسیده جواب بده؛ قیمت و سیگنال را فقط وقتی بگو که خودش پرسیده باشد.\n"+JSON.stringify(info);
-  const parts=sound?[{text:"این پیام صوتی کاربر است. خط اول را دقیقاً این‌طور بنویس: «شنیدم: » و بعد عین حرف‌های کاربر. از خط بعد به همان حرف‌ها جواب بده. اگر گفتار واضحی نشنیدی فقط بنویس NOSPEECH و هیچ حدسی نزن."},{inlineData:{mimeType:sound.mime,data:sound.b64}}]:[{text:q}];
-  const contents=[...history,{role:"user",parts}];
-  const chatId=chatNo;
-  let error="";
-  for(const model of MODELS){
-    try{
-      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
-        body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents})});
-      const j=await r.json();
-      if(!r.ok)throw new Error(j.error?.message||r.status);
-      const a=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");
-      if(!a)throw new Error("پاسخ خالی");
-      let heard=q,reply=a;
-      if(sound){
-        if(a.includes("NOSPEECH")){out.textContent="🤖 صدای واضحی نشنیدم. دکمه‌ی پخش بالا را بزن و ببین صدایت ضبط شده یا نه.";error="";break;}
-        const m=a.match(/^\s*«?شنیدم\s*[::]\s*(.*?)»?\s*(?:\n|$)([\s\S]*)/);
-        if(m){heard=m[1];reply=m[2].trim()||a;if(chatId===chatNo)mine.firstChild.textContent="👤 🎤 "+heard;}
-      }
-      out.textContent="🤖 "+reply;error="";
-      if(chatId!==chatNo)break; // چت وسط کار پاک شده
-      history.push({role:"user",parts:[{text:heard}]},{role:"model",parts:[{text:reply}]});history.splice(0,history.length-10);
-      break;
-    }catch(e){error=e.message;}
+  chatBusy=true;const out=say("...");const chatId=chatNo;
+  const cx=aiCtx();
+  const parts=sound?[{text:"این پیام صوتی کاربر است. به حرف‌هایش گوش بده، در فیلد heard عین گفته‌ها را بنویس و به همان جواب بده."},{inlineData:{mimeType:sound.mime,data:sound.b64}}]:[{text:q}];
+  const hist=history.slice(-6).map(m=>({role:m.role,parts:m.parts}));
+  let error="",done=false;
+  // news / internet questions: Google Search grounding (plain text answer); falls back to the normal path if unavailable
+  if(!sound&&/خبر|اخبار|news|اینترنت|جستجو|search|latest|آخرین/i.test(q)){
+    for(const model of MODELS){try{
+      const a=await gcall(model,key,{systemInstruction:{parts:[{text:"You are a trading assistant. Search the web when needed, answer briefly in the user's language, name the source, never promise profit.\nApp data: "+JSON.stringify(cx?{price:cx.info.price,symbol:cx.sym,news:cx.info.news}:{})}]},contents:[...hist,{role:"user",parts}],tools:[{google_search:{}}]},40000);
+      if(!a)throw new Error("empty");if(chatId===chatNo){out.textContent="🤖 "+a.trim();history.push({role:"user",parts:[{text:q}]},{role:"model",parts:[{text:a.trim()}]});history.splice(0,history.length-10)}
+      done=true;break}catch(e){error=e.message}}
   }
-  if(error)out.textContent="🤖 جواب نیامد: "+error;
+  if(!done){
+    for(const model of MODELS){
+      try{
+        const a=await gcall(model,key,{systemInstruction:{parts:[{text:aiSystem(cx)}]},contents:[...hist,{role:"user",parts}],generationConfig:{responseMimeType:"application/json",temperature:0.2}},40000);
+        if(!a)throw new Error("پاسخ خالی");
+        const o=parseAi(a);let heard=q,reply=String(o.reply||"").trim();
+        if(sound){heard=String(o.heard||"").trim();
+          if(!heard||/NOSPEECH/i.test(reply)){out.textContent="🤖 صدای واضحی نشنیدم. دکمه‌ی پخش بالا را بزن و ببین صدایت ضبط شده یا نه.";error="";done=true;break}
+          if(chatId===chatNo)mine.firstChild.textContent="👤 🎤 "+heard}
+        if(chatId!==chatNo){error="";done=true;break} // چت وسط کار پاک شده
+        let rep=null;if(cx&&Array.isArray(o.ops)&&o.ops.length)rep=aiApply(o.ops,cx);
+        out.textContent="🤖 "+(reply||"انجام شد.");
+        if(rep&&(rep.added||rep.removed)){const b=document.createElement("button");b.className="pill";b.style.marginTop="6px";b.textContent=`📈 ${rep.added?rep.added+" مورد کشیده شد":rep.removed+" مورد پاک شد"} — دیدن چارت`;
+          b.onclick=()=>tab("signal",document.querySelector(".nav button"));out.appendChild(document.createElement("br"));out.appendChild(b)}
+        else if(rep&&rep.skipped)out.textContent+="\n(نتوانستم آن را روی چارت بکشم.)";
+        history.push({role:"user",parts:[{text:heard}]},{role:"model",parts:[{text:reply||"انجام شد."}]});history.splice(0,history.length-10);
+        error="";done=true;break;
+      }catch(e){error=e.message}}
+  }
+  if(!done&&error)out.textContent="🤖 جواب نیامد: "+error;
   chatBusy=false;
 }
 
