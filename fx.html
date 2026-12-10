@@ -103,10 +103,10 @@ select,input{width:100%;background:var(--card2);color:var(--text);border:1px sol
 </div></div>
 
 <div class="tab hide" id="t-ai"><div class="card">
-  <div class="title"><span data-en="AI Chat">چت هوش مصنوعی</span><button class="pill" onclick="voice()">🎤</button></div>
+  <div class="title"><span data-en="AI Chat">چت هوش مصنوعی</span><button class="pill" onclick="clearChat()">🗑 پاک کردن چت</button></div>
   <div class="muted">برای چت، کلید رایگان Gemini را در ⚙️ تنظیمات وارد کن. پاسخ‌ها ممکن است اشتباه باشند.</div>
   <div id="chat"></div>
-  <div style="display:flex;gap:8px;margin-top:8px"><input id="msg" placeholder="بپرس..." onkeydown="if(event.key==='Enter')ask()"><button class="pill" onclick="ask()">➤</button></div>
+  <div style="display:flex;gap:8px;margin-top:8px"><input id="msg" placeholder="بپرس..." onkeydown="if(event.key==='Enter')ask()"><button class="pill" id="mic" onclick="voice()">🎤</button><button class="pill" onclick="ask()">➤</button></div>
 </div></div>
 
 <div class="tab hide" id="t-settings"><div class="card">
@@ -365,15 +365,17 @@ function calcLot(){
 function say(t,me){const d=document.createElement("div");d.className="row";d.style.whiteSpace="pre-wrap";d.dir="auto";d.textContent=(me?"👤 ":"🤖 ")+t;$("chat").appendChild(d);d.scrollIntoView({block:"nearest"});return d;}
 const MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite"],history=[];
 let chatBusy=false;
-async function ask(text){
-  const q=text||$("msg").value.trim();if(!q||chatBusy)return;
+async function ask(text,sound){
+  const q=sound?"🎤 پیام صوتی":(text||$("msg").value.trim());if(!q||chatBusy)return;
   const key=store.get("gk","");
-  say(q,true);$("msg").value="";
+  say(q,true);if(!sound)$("msg").value="";
   if(!key){say("اول در ⚙️ تنظیمات کلید Gemini را وارد و ذخیره کن.");return;}
   chatBusy=true;const out=say("...");
   const info={symbol:$("sym").value,timeframe:$("tf").value,price:candles.at(-1)?.close??null,signal:$("signal").innerText,marketPrices:priceInfo};
   const system="تو دستیار معامله‌گری داخل یک مینی‌اپ هستی. کوتاه و به زبان کاربر جواب بده. عدد قیمت را فقط از داده‌ی زیر بگو و از خودت نساز. سود را تضمین نکن.\n"+JSON.stringify(info);
-  const contents=[...history,{role:"user",parts:[{text:q}]}];
+  const parts=sound?[{text:"این پیام صوتی کاربر است؛ گوش کن و جواب بده."},{inlineData:{mimeType:sound.mime,data:sound.b64}}]:[{text:q}];
+  const contents=[...history,{role:"user",parts}];
+  const chatId=chatNo;
   let error="";
   for(const model of MODELS){
     try{
@@ -384,6 +386,7 @@ async function ask(text){
       const a=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");
       if(!a)throw new Error("پاسخ خالی");
       out.textContent="🤖 "+a;error="";
+      if(chatId!==chatNo)break; // چت وسط کار پاک شده
       history.push({role:"user",parts:[{text:q}]},{role:"model",parts:[{text:a}]});history.splice(0,history.length-10);
       break;
     }catch(e){error=e.message;}
@@ -415,13 +418,42 @@ async function loadPrices(){
   $("prices").innerHTML=html+html; // دو بار، تا حرکت نوار بدون پرش تکرار شود
 }
 
-function voice(){
-  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!R){say("اینجا تشخیص صدا پشتیبانی نمی‌شود؛ تایپ کن.");return;}
-  const r=new R();r.lang=lang==="fa"?"fa-IR":"en-US";
-  r.onresult=e=>ask(e.results[0][0].transcript);
-  r.onerror=()=>say("میکروفون در دسترس نیست.");
-  r.start();
+// records raw audio and encodes a 16 kHz mono WAV, which Gemini accepts on every phone (MediaRecorder formats vary)
+function wavFrom(chunks,rate,out){let n=0;for(const c of chunks)n+=c.length;const all=new Float32Array(n);let o=0;for(const c of chunks){all.set(c,o);o+=c.length}
+  const ratio=rate/out,len=Math.floor(n/ratio),pcm=new Int16Array(len);
+  for(let i=0;i<len;i++){const v=Math.max(-1,Math.min(1,all[Math.floor(i*ratio)]||0));pcm[i]=v<0?v*32768:v*32767}
+  const buf=new ArrayBuffer(44+len*2),dv=new DataView(buf),W=(p,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(p+i,t.charCodeAt(i))};
+  W(0,'RIFF');dv.setUint32(4,36+len*2,true);W(8,'WAVE');W(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,out,true);dv.setUint32(28,out*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);W(36,'data');dv.setUint32(40,len*2,true);
+  new Int16Array(buf,44,len).set(pcm);return{samples:len,bytes:new Uint8Array(buf)}}
+function b64of(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+// converts any recording to 16 kHz mono WAV for Gemini
+async function toWav(blob){const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();
+  try{const ab=await blob.arrayBuffer(),au=await new Promise((ok,no)=>ctx.decodeAudioData(ab,ok,no));
+    return{...wavFrom([au.getChannelData(0)],au.sampleRate,16000),peak:au.getChannelData(0).reduce((m,v)=>Math.max(m,Math.abs(v)),0)}}
+  finally{ctx.close().catch(()=>{})}}
+let rec=null,useFile=false,micBusy=false,chatNo=0;
+function clearChat(){chatNo++;history.length=0;$("chat").innerHTML="";}
+const filePick=document.createElement("input");filePick.type="file";filePick.accept="audio/*";filePick.setAttribute("capture","");filePick.hidden=true;document.body.append(filePick);
+filePick.onchange=()=>{const f=filePick.files&&filePick.files[0];filePick.value="";if(f)sendSound(f);};
+async function sendSound(blob){
+  let w=null;try{w=await toWav(blob);}catch{}
+  if(w&&(w.peak<0.001||w.samples<16000*0.6)){say("صدایی ضبط نشد؛ دوباره 🎤 را بزن.");return;}
+  if(w)return ask("",{mime:"audio/wav",b64:b64of(w.bytes)});
+  if(!blob.size||blob.size>8e6){say("فایل صدا خالی یا خیلی بزرگ است.");return;}
+  ask("",{mime:(blob.type||"audio/mp4").split(";")[0],b64:b64of(new Uint8Array(await blob.arrayBuffer()))});
+}
+async function voice(){
+  if(rec){const r=rec;rec=null;$("mic").textContent="🎤";r.stop();return;}
+  if(useFile){filePick.click();return;}
+  if(micBusy)return;micBusy=true;
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true}),mr=new MediaRecorder(st),parts=[];
+    mr.ondataavailable=e=>parts.push(e.data);
+    mr.onstop=()=>{st.getTracks().forEach(x=>x.stop());sendSound(new Blob(parts,{type:mr.mimeType}));};
+    mr.start();rec=mr;$("mic").textContent="⏹";
+  }catch{
+    useFile=true;say("ضبط مستقیم اجازه داده نشد. دوباره 🎤 را بزن تا ضبط‌صوت گوشی باز شود.");
+  }finally{micBusy=false;}
 }
 
 function toggleLang(){
